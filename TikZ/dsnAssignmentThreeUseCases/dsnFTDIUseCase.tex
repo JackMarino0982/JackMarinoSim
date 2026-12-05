@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\small,actor/.style={draw,rounded corners,align=center,text width=2.7cm,minimum height=1cm},goal/.style={draw=dsnBlue,ellipse,align=center,text width=4.8cm,minimum height=2.3cm}]
+\node[goal] (goal) at (0,0) {\hyperref[UseCase:UC-07]{UC-07: Record an FTDI acquisition session}\\\footnotesize Start, observe status and stop};
+\node[draw,fit=(goal),inner xsep=0.8cm,inner ysep=1cm,label=above:{Host acquisition / recording application}] (boundary) {};
+\node[actor] (operator) at (-6,0) {Mission operator};
+\node[actor] (source) at (6,1.4) {Sensor / FTDI device and SDK};
+\node[actor] (storage) at (6,-1.4) {Storage system};
+\draw (operator.east)--(goal.west);
+\draw (source.west)--(3.5,1.4)--(3.5,0.4)--(goal.east |- 0,0.4);
+\draw (storage.west)--(3.5,-1.4)--(3.5,-0.4)--(goal.east |- 0,-0.4);
+\end{tikzpicture}

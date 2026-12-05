@@ -1,0 +1,22 @@
+\begin{tikzpicture}[font=\small,
+ state/.style={draw=dsnBlue,rounded corners=9pt,align=center,text width=4.2cm,minimum height=1.45cm},
+ edge/.style={-{Latex[length=2mm]}}]
+\node[state] (idle) at (0,4.5) {Idle\\\scriptsize quiescent, no latched fault};
+\node[state] (starting) at (0,1.5) {Starting\\\scriptsize admission closed; prepare workers};
+\node[state] (running) at (0,-1.5) {Running\\\scriptsize admission open; reader / writer active};
+\node[state] (stopping) at (7,-1.5) {Stopping\\\scriptsize admission closed; settle / drain / close};
+\node[state] (faulted) at (7,4.5) {Faulted\\\scriptsize contexts exited; fault visible};
+\node[circle,fill=black,minimum size=5pt,inner sep=0pt] (initial) at (-4,4.5) {};
+\draw[edge] (initial)--(idle.west);
+\draw[edge] (idle.south)--node[right,align=left]{\scriptsize start(config)\\\scriptsize [previous contexts exited]} (starting.north);
+\draw[edge] (starting.south)--node[left,align=right]{\scriptsize bothReady\\\scriptsize [no stop / fault]\\\scriptsize / openAdmission; activate} (running.north);
+\draw[edge] (running.east)--node[above,align=center]{\scriptsize requestStop\\\scriptsize or onFault(cause)} (stopping.west);
+\draw[edge] (starting.east)--(3.8,1.5)--(3.8,-1.2)--(stopping.west |- 0,-1.2);
+\node[above,align=center] at (4.5,1.7) {\scriptsize stop during startup or prepare failure\\\scriptsize / close admission; settle};
+\draw[edge] (stopping.north)--node[right,align=left]{\scriptsize shutdownComplete\\\scriptsize [fault latched or close failed]} (faulted.south);
+\draw[edge] (stopping.south)--(7,-3.5)--(-4.8,-3.5)--(-4.8,4.5)--(idle.west);
+\node[align=left,fill=white] at (-4.8,1) {\scriptsize shutdownComplete\\\scriptsize [no fault; closures successful]};
+\draw[edge] (faulted.west)--(3.4,4.5)--(3.4,2.6)--(0,2.6)--(starting.north);
+\node[align=left,fill=white] at (4.2,3.4) {\scriptsize explicit start(new session)\\\scriptsize [fault acknowledged; old contexts exited]};
+\node[draw,align=center,text width=13cm,font=\scriptsize] at (1.5,-4.7) {Any fault during Stopping remains latched; repeated Stop is idempotent.\\Freshness tick is independent of lifecycle. Stale is not a completed shutdown.\\shutdownComplete requires both I/O outcomes and both context exits.};
+\end{tikzpicture}

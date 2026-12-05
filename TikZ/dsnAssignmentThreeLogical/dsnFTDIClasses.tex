@@ -1,0 +1,44 @@
+\begin{tikzpicture}[font=\small,
+ cls/.style={draw=dsnBlue,rectangle,align=center,text width=4.3cm,minimum height=1.4cm,inner sep=5pt},
+ own/.style={{Diamond[length=2.5mm,width=2.1mm]}-},
+ dep/.style={-{Latex[length=2mm]}},
+ realize/.style={dashed,-{Triangle[open,length=3mm,width=3mm]}}]
+\node[cls] (session) at (0,5.6) {\ClassRef{AcquisitionSession}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize start; requestStop\onReady; onFault\onClosed; finishShutdown}};
+\node[cls] (reader) at (-6,2.8) {\ClassRef{AcquisitionWorker}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize prepare; activate; run\requestStop; closeSource}};
+\node[cls] (writer) at (6,2.8) {\ClassRef{RecordingWorker}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize prepare; activate; run\closeSink}};
+\node[cls] (queue) at (0,2.2) {\ClassRef{SampleQueue}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize openAdmission; tryPush; pop\closeAdmission; closeProducer\abandonRemaining}};
+\node[cls] (status) at (0,-0.6) {\ClassRef{SessionStatus}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize published; written; rejected\latchFault; tick; snapshot}};
+\node[cls] (isource) at (-6,-0.4) {\textit{interface}\\\ClassRef{ISampleSource}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize open; read; cancelRead; close}};
+\node[cls] (isink) at (6,-0.4) {\textit{interface}\\\ClassRef{IRecordSink}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize open; write; close}};
+\node[cls] (source) at (-6,-3.5) {\ClassRef{FtdiSource}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize SDK handle and private buffer\open; read; cancelRead; close}};
+\node[cls] (sink) at (6,-3.5) {\ClassRef{JsonLinesSink}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize JSON Lines and file handle\open; write; close}};
+\node[cls] (record) at (0,-3.5) {\ClassRef{SampleRecord}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize code; validity; timestamp\sequence; epoch; timingQuality}};
+
+\draw[own] (session.west)--(-6,5.6)--(reader.north) node[pos=.85,left]{\scriptsize 1};
+\node[font=\scriptsize,above] at (-2.6,5.6) {1};
+\draw[own] (session.east)--(6,5.6)--(writer.north) node[pos=.85,right]{\scriptsize 1};
+\node[font=\scriptsize,above] at (2.6,5.6) {1};
+\draw[own] (session.south)--(queue.north) node[pos=.82,right]{\scriptsize 1} node[pos=.15,right]{\scriptsize 1};
+\draw[dep] (reader.south)--(isource.north) node[pos=.15,left]{\scriptsize 1} node[pos=.85,left]{\scriptsize 1};
+\draw[dep] (writer.south)--(isink.north) node[pos=.15,right]{\scriptsize 1} node[pos=.85,right]{\scriptsize 1};
+\draw[realize] (source.north)--(isource.south);
+\draw[realize] (sink.north)--(isink.south);
+\draw[dep] (reader.east)--(-3,2.8)--(-3,2.2)--(queue.west);
+\node[font=\scriptsize,above] at (-3.5,2.8) {1 / push};
+\node[font=\scriptsize,below] at (-2.5,2.2) {1};
+\draw[dep] (writer.west)--(3,2.8)--(3,2.2)--(queue.east);
+\node[font=\scriptsize,above] at (3.5,2.8) {pop / 1};
+\node[font=\scriptsize,below] at (2.5,2.2) {1};
+\draw[dep] (reader.east)--(-3.4,2.8)--(-3.4,-0.6)--(status.west);
+\draw[dep] (writer.west)--(3.4,2.8)--(3.4,-0.6)--(status.east);
+\node[font=\scriptsize,left,align=right] at (-3.4,0.7) {status\\1};
+\node[font=\scriptsize,right,align=left] at (3.4,0.7) {status\\1};
+\node[font=\scriptsize,below] at (-3.7,2.8) {1};
+\node[font=\scriptsize,below] at (3.7,2.8) {1};
+\node[font=\scriptsize,below] at (-2.5,-.6) {1};
+\node[font=\scriptsize,below] at (2.5,-.6) {1};
+\draw[own] (queue.south)--(0,0.9)--(2.8,0.9)--(2.8,-3.5)--(record.east);
+\node[font=\scriptsize,right,fill=white] at (2.8,-2.4) {0..C owned values};
+\node[font=\scriptsize,left] at (0,1.2) {1};
+\node[font=\scriptsize,align=center] at (0,-5.1) {Session owns one source, sink and status as defined in the linked register.\\Worker references are borrowed; the queue owns only currently queued snapshot values.};
+\end{tikzpicture}

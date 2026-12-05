@@ -1,0 +1,41 @@
+\section{Assignment 3: Record an FTDI Acquisition Session}
+\label{Section:AssignmentThreeUseCase}
+This host-application use case refines the retained Week 2 model; it does not
+add a fourth use case to the three-scenario Week 2 teaching baseline.
+\ArchitectureRef{ARC-005} defines its proposed scope. The operator is a human
+actor. Sensor/FTDI device and SDK provide external input through the in-process
+adapter; the storage system provides external file services. They are
+supporting actors, not proposed application classes.
+\begin{figure}[p]
+\centering
+\resizebox{.94\linewidth}{!}{\input{TikZ/dsnAssignmentThreeUseCases/dsnFTDIUseCase.tex}}
+\caption{UML use-case diagram: the operator goal is a recorded acquisition session with visible status and controlled stop.}
+\label{Figure:AssignmentThreeUseCase}
+\end{figure}
+\small
+\begin{tabularx}{\linewidth}{L{3.0cm}Y}
+\caption{Record an FTDI Acquisition Session\label{Table:AssignmentThreeUseCase}}\\
+\toprule
+\textbf{Field} & \textbf{Proposed scenario}\\
+\midrule\endfirsthead
+\textbf{Field} & \textbf{Proposed scenario}\\
+\midrule\endhead
+\midrule
+\multicolumn{2}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule\endlastfoot
+ID & \UseCaseID{UC-07}\\
+Goal & Record an FTDI acquisition session while observing whether data and the session remain usable.\\
+Source stories & \UserStoryRef{US-01}, \UserStoryRef{US-02}, \UserStoryRef{US-04}; stakeholder needs remain defined in \ChapterRef{UserStories}.\\
+Actors & Mission operator (primary); sensor/FTDI device and SDK, and storage system (supporting).\\
+Preconditions & Device/SDK, record qualification, access/configuration and storage contracts approved for the test context; capacity/timeouts and fault policy agreed. No previous session owns active resources. Hardware prerequisites are TBD, not presumed satisfied.\\
+Trigger & Operator requests Start with a recording destination and acquisition configuration.\\
+Main success flow & 1. Prepare the output file and source in their owning I/O contexts. 2. After both are ready, start the session. 3. Read and qualify samples; publish/enqueue immutable snapshots in FIFO order. 4. Record earlier snapshots concurrently; show live freshness, counts and recording status. 5. Operator requests Stop. 6. Close admission, settle the reader, drain accepted records and close resources. 7. Report successful completion only after shutdown is complete without a latched fault.\\
+Alternatives / failures & Start/open failure: report and clean up without entering Running. SDK read error: report code and stop admitting data; drain accepted records before ending Faulted. Full FIFO: reject/count the offered sample, report discontinuity and fault-stop. Write/close failure: report failure and pending/uncertain counts; never label the recording successfully completed. Stop during startup follows the same settlement gate. Exact deadlines remain TBD.\\
+Success postconditions & No worker can read or write for the completed session; accepted records have successful ordered writes and file closure. Counts/status identify the session. This makes no power-loss durability claim.\\
+Minimal postconditions & The fault and any known rejection/pending/uncertain-data state are visible. No new admission after stop/fault linearization. A blocked operation keeps shutdown incomplete rather than producing false Idle/Faulted completion.\\
+Requirements / checks & \RequirementRef{REQ-F-004}/\TestCaseRef{TC-011}; \RequirementRef{REQ-IF-01}/\TestCaseRef{TC-016}; \RequirementRef{REQ-F-018}/\TestCaseRef{TC-050}; \RequirementRef{REQ-F-009}/\TestCaseRef{TC-026}; \RequirementRef{REQ-SMP-02}/\TestCaseRef{TC-027}; \RequirementRef{REQ-F-010}/\TestCaseRef{TC-029}; \RequirementRef{REQ-TIM-01}/\TestCaseRef{TC-019}.\\
+Validation & \ValidationRef{VAL-01}, \ValidationRef{VAL-02}, \ValidationRef{VAL-04}: planned stakeholder observations, all Pending.\\
+Design / review & \ArchitectureRef{ARC-005}; \hyperref[Table:AssignmentThreeTrace]{design trace}; \hyperref[Section:AssignmentThreeReview]{review record}. All unresolved values: TBD; owner Jack Marino; decision date TBD.\\
+\end{tabularx}
+\normalsize

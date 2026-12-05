@@ -1,0 +1,40 @@
+\begin{tikzpicture}[font=\scriptsize,
+ head/.style={draw,align=center,text width=2.9cm,minimum height=.85cm,inner sep=3pt},
+ call/.style={-{Latex[length=1.8mm]}},
+ event/.style={-{Triangle[open,length=2mm,width=2mm]}},
+ ret/.style={dashed,-{Latex[length=1.8mm]}}]
+\node[head] (op) at (0,0) {Operator};
+\draw[densely dashed,gray] (0,-.45)--(0,-12.5);
+\node[head] (ctl) at (3,0) {\ClassRef{AcquisitionSession}};
+\draw[densely dashed,gray] (3,-.45)--(3,-12.5);
+\node[head] (rd) at (6,0) {\ClassRef{AcquisitionWorker}};
+\draw[densely dashed,gray] (6,-.45)--(6,-12.5);
+\node[head] (src) at (9,0) {\ClassRef{ISampleSource}};
+\draw[densely dashed,gray] (9,-.45)--(9,-12.5);
+\node[head] (q) at (12,0) {\ClassRef{SampleQueue}};
+\draw[densely dashed,gray] (12,-.45)--(12,-12.5);
+\node[head] (wr) at (15,0) {\ClassRef{RecordingWorker}};
+\draw[densely dashed,gray] (15,-.45)--(15,-12.5);
+\node[head] (sink) at (18,0) {\ClassRef{IRecordSink}};
+\draw[densely dashed,gray] (18,-.45)--(18,-12.5);
+\draw[event] (0,-1)--node[above,fill=white,inner sep=1pt] {start(config)} (3,-1);
+\draw[event] (3,-1.6)--node[above,fill=white,inner sep=1pt] {prepare(path)} (15,-1.6);
+\draw[event] (15,-2.2)--node[above,fill=white,inner sep=1pt] {onReady(Writer)} (3,-2.2);
+\draw[event] (3,-2.8)--node[above,fill=white,inner sep=1pt] {prepare(config)} (6,-2.8);
+\draw[event] (6,-3.4)--node[above,fill=white,inner sep=1pt] {onReady(Reader)} (3,-3.4);
+\draw[call] (3,-4)--node[above,fill=white,inner sep=1pt] {openAdmission()} (12,-4);
+\draw[event] (3,-4.6)--node[above,fill=white,inner sep=1pt] {activate()} (6,-4.6);
+\draw[event] (3,-5.2)--node[above,fill=white,inner sep=1pt] {activate()} (15,-5.2);
+\draw[dsnBlue] (4.5,-5.75) rectangle (19.4,-11.8);
+\node[anchor=west,fill=white] at (4.6,-5.75) {par: independently repeated while active};
+\draw[dsnBlue] (4.5,-8.8)--(19.4,-8.8);
+\draw[call] (6,-6.35)--node[above,fill=white,inner sep=1pt] {read()} (9,-6.35);
+\draw[ret] (9,-6.95)--node[above,fill=white,inner sep=1pt] {RecordReady(snapshot)} (6,-6.95);
+\draw[call] (6,-7.55)--node[above,fill=white,inner sep=1pt] {tryPush(record)} (12,-7.55);
+\draw[ret] (12,-8.15)--node[above,fill=white,inner sep=1pt] {Accepted / published} (6,-8.15);
+\draw[call] (15,-9.4)--node[above,fill=white,inner sep=1pt] {pop()} (12,-9.4);
+\draw[ret] (12,-10)--node[above,fill=white,inner sep=1pt] {record} (15,-10);
+\draw[call] (15,-10.6)--node[above,fill=white,inner sep=1pt] {write(record)} (18,-10.6);
+\draw[ret] (18,-11.2)--node[above,fill=white,inner sep=1pt] {Written} (15,-11.2);
+\node[align=center] at (9,-12.35) {prepare opens I/O in its worker context; both Ready precede activation.\\\hyperref[Figure:AssignmentThreeStop]{Operator Stop and completion continue in the shutdown sequence.}};
+\end{tikzpicture}
