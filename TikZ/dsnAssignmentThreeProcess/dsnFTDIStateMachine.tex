@@ -11,9 +11,9 @@
 \draw[edge] (idle.south)--(starting.north);
 \node[left,align=right,font=\scriptsize] at (-6.15,2.4) {start(config)\\{[previous contexts exited]}};
 \draw[edge] (starting.east)--(running.west);
-\node[below,align=center,font=\scriptsize] at (-3,-.05) {bothReady\\{[no stop / fault]}\\/ openAdmission; activate};
+\node[below,align=center,font=\scriptsize] at (-3,-1.0) {bothReady\\{[no stop / fault]}\\/ openAdmission; activate};
 \draw[edge] (running.east)--(stopping.west);
-\node[above,align=center,font=\scriptsize] at (3,.05) {requestStop\\or onFault(cause)};
+\node[above,align=center,font=\scriptsize] at (3,1.0) {requestStop\\or onFault(cause)};
 \draw[edge] (starting.south)--(-6,-2.3)--(6,-2.3)--(stopping.south);
 \node[below,align=center,font=\scriptsize,fill=white] at (0,-2.3) {stop during startup or prepare failure / close admission; settle};
 \draw[edge] (stopping.north)--(faulted.south);
