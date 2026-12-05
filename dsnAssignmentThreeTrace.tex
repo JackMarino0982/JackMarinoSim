@@ -1,0 +1,41 @@
+\section{Assignment 3 Design Allocation}
+\label{Section:AssignmentThreeTrace}
+This is a design projection of the existing canonical requirement/evidence
+matrix, not a second requirement definition or a new passing result.
+\UseCaseRef{UC-07} refines \UserStoryRef{US-01}, \UserStoryRef{US-02} and
+\UserStoryRef{US-04}. Existing source stories retain validation plans
+\ValidationRef{VAL-01}, \ValidationRef{VAL-02} and \ValidationRef{VAL-04};
+their operator/developer/integrator observations remain Pending and planned
+stakeholder evidence remains Not collected. Interface or design inspection
+cannot substitute for asking whether the stakeholder can make the intended decision.
+\begin{landscape}
+\small
+\begin{tabularx}{\linewidth}{L{2.6cm}L{2.5cm}YYL{3.2cm}}
+\caption{Assignment 3 Representative Design-to-Evidence Trace\label{Table:AssignmentThreeTrace}}\\
+\toprule
+\textbf{Requirement} & \textbf{Story / scenario} & \textbf{Responsible design elements} & \textbf{Combined design argument / limits} & \textbf{Existing planned verification evidence}\\
+\midrule\endfirsthead
+\textbf{Requirement} & \textbf{Story / scenario} & \textbf{Responsible design elements} & \textbf{Combined design argument / limits} & \textbf{Existing planned verification evidence}\\
+\midrule\endhead
+\midrule
+\multicolumn{5}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule\endlastfoot
+\RequirementRef{REQ-F-004} & \UserStoryRef{US-02}\par\UseCaseRef{UC-07} & \ClassRef{AcquisitionWorker}, \ClassRef{SampleQueue}, \ClassRef{RecordingWorker} & Independent reader/writer operands; bounded handoff rather than write/read lockstep.\par\hyperref[Figure:AssignmentThreeNormal]{Normal}, \hyperref[Figure:AssignmentThreeStop]{stop}, \hyperref[Figure:AssignmentThreeReadError]{error}, \hyperref[Figure:AssignmentThreeState]{states}. & \TestCaseRef{TC-011}; \VerificationRef{VER-011}; \ArtifactRef{Evidence}{EVD-011}.\par Pending / Not collected.\\
+\RequirementRef{REQ-IF-01} & \UserStoryRef{US-02}, \UserStoryRef{US-04}\par\UseCaseRef{UC-07} & \ClassRef{ISampleSource}, \ClassRef{SampleRecord}, \ClassRef{SampleQueue} & Immutable complete snapshots; source event/epoch interpretation is still a prerequisite.\par\hyperref[Figure:AssignmentThreeNormal]{Normal}, \hyperref[Figure:AssignmentThreeStop]{stop}, \hyperref[Figure:AssignmentThreeReadError]{error}, \hyperref[Figure:AssignmentThreeState]{states}. & \TestCaseRef{TC-016}; \VerificationRef{VER-016}; \ArtifactRef{Evidence}{EVD-016}.\par Pending / Not collected.\\
+\RequirementRef{REQ-F-018} & \UserStoryRef{US-02}\par\UseCaseRef{UC-07} & \ClassRef{RecordingWorker}, \ClassRef{IRecordSink}, \ClassRef{JsonLinesSink} & Ordered writes retain original fields/epoch; shutdown separates accepted, written and uncertain.\par\hyperref[Figure:AssignmentThreeNormal]{Normal}, \hyperref[Figure:AssignmentThreeStop]{stop}, \hyperref[Figure:AssignmentThreeReadError]{error}, \hyperref[Figure:AssignmentThreeState]{states}. & \TestCaseRef{TC-050}; \VerificationRef{VER-050}; \ArtifactRef{Evidence}{EVD-050}.\par Pending / Not collected.\\
+\RequirementRef{REQ-F-009} & \UserStoryRef{US-01}, \UserStoryRef{US-02}\par\UseCaseRef{UC-07} & \ClassRef{SampleQueue}, \ClassRef{SessionStatus}, \ClassRef{AcquisitionSession} & Full rejects/counts the offered record and fault-stops in this proposal; final overflow policy/envelope remains TBD.\par\hyperref[Figure:AssignmentThreeNormal]{Normal}, \hyperref[Figure:AssignmentThreeStop]{stop}, \hyperref[Figure:AssignmentThreeReadError]{error}, \hyperref[Figure:AssignmentThreeState]{states}. & \TestCaseRef{TC-026}; \VerificationRef{VER-026}; \ArtifactRef{Evidence}{EVD-026}.\par Pending / Not collected.\\
+\RequirementRef{REQ-SMP-02} & \UserStoryRef{US-01}\par\UseCaseRef{UC-07} & \ClassRef{SessionStatus} & Independent status tick; buffered writes cannot refresh live publication age. Detection schedule/clock remains TBD.\par\hyperref[Figure:AssignmentThreeNormal]{Normal}, \hyperref[Figure:AssignmentThreeStop]{stop}, \hyperref[Figure:AssignmentThreeReadError]{error}, \hyperref[Figure:AssignmentThreeState]{states}. & \TestCaseRef{TC-027}; \VerificationRef{VER-027}; \ArtifactRef{Evidence}{EVD-027}.\par Pending / Not collected.\\
+\RequirementRef{REQ-F-010} & \UserStoryRef{US-01}, \UserStoryRef{US-02}\par\UseCaseRef{UC-07} & \ClassRef{AcquisitionSession}, \ClassRef{FtdiSource}, \ClassRef{SessionStatus} & Faulted only after cleanup; explicit new session repeats qualification. Actual device identity/time/new-conversion evidence still needed.\par\hyperref[Figure:AssignmentThreeNormal]{Normal}, \hyperref[Figure:AssignmentThreeStop]{stop}, \hyperref[Figure:AssignmentThreeReadError]{error}, \hyperref[Figure:AssignmentThreeState]{states}. & \TestCaseRef{TC-029}; \VerificationRef{VER-029}; \ArtifactRef{Evidence}{EVD-029}.\par Pending / Not collected.\\
+\RequirementRef{REQ-TIM-01} & \UserStoryRef{US-01}, \UserStoryRef{US-02}\par\UseCaseRef{UC-07} & \ClassRef{FtdiSource}, \ClassRef{SampleQueue}, \ClassRef{SessionStatus} & Admission/publication is an observation point; SDK/queue/scheduler overhead is in the proposed interval, not proven below 10 ms.\par\hyperref[Figure:AssignmentThreeNormal]{Normal}, \hyperref[Figure:AssignmentThreeStop]{stop}, \hyperref[Figure:AssignmentThreeReadError]{error}, \hyperref[Figure:AssignmentThreeState]{states}. & \TestCaseRef{TC-019}; \VerificationRef{VER-019}; \ArtifactRef{Evidence}{EVD-019}.\par Pending / Not collected.\\
+\end{tabularx}
+\normalsize
+\end{landscape}
+
+\paragraph{Coverage boundary.} The startup, error and stop choices are additionally
+driven by the assignment source \cite[Section 4.25]{MSEStudent147}; they are
+proposed design decisions, not silently inserted ``shall'' requirements.
+\hyperref[Table:AssignmentThreeOpenDecisions]{Open decisions} identify where
+approval is still needed. Replay, security, platform matrix and mission interface
+remain in the wider baseline with their existing links and Pending evidence.
+\RequirementRef{REQ-OMS-01} and \ArchitectureRef{ARC-002} remain Proposed.

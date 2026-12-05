@@ -1,0 +1,103 @@
+\section{Assignment 3: Session Interactions and Lifecycle}
+\label{Section:AssignmentThreeProcess}
+The three linked UML sequence diagrams and one state machine describe
+\UseCaseRef{UC-07} under \ArchitectureRef{ARC-005}. Lifeline names link to
+\hyperref[Table:AssignmentThreeClasses]{the class register}; the operator is
+an external role. Asynchronous control arrows dispatch worker commands/events;
+solid calls within a worker represent its synchronous I/O. Dashed replies are
+results. The par frame contains independently repeated reader and writer work,
+not a lockstep sample-by-sample schedule. No arrow length establishes timing.
+All operation names and results are proposed contracts; no SDK functions are
+invented or treated as selected implementations.
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\resizebox{.94\linewidth}{!}{\input{TikZ/dsnAssignmentThreeProcess/dsnFTDINormalSequence.tex}}
+\caption{UML sequence diagram: prepare the source/sink and acquire while earlier records are written. Stop continues in Figure~\ref{Figure:AssignmentThreeStop}.}
+\label{Figure:AssignmentThreeNormal}
+\end{figure}
+\end{landscape}
+
+\subsection{Requested Stop and Pending Records}
+Close admission at the serialized stop event. The reader's late/in-flight
+result is either already accepted or explicitly rejected under the admission
+gate; it cannot slip in after closure. Only the reader closes the producer end
+after settlement. This prevents the writer observing End before the final
+accepted push. Each worker closes its own I/O resource after its loop is done.
+The controller observes closure outcomes and worker exits rather than making
+blocking close calls itself. \hyperref[Figure:AssignmentThreeStop]{The stop
+sequence} distinguishes closeAdmission, producerClosed, drained, resourceClosed
+and contextExited. Successful stop is their coordinated outcome, not a click
+or an empty queue alone. A queue can be momentarily empty while reading continues.
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\resizebox{.94\linewidth}{!}{\input{TikZ/dsnAssignmentThreeProcess/dsnFTDIStopSequence.tex}}
+\caption{UML sequence diagram: settle the reader, drain accepted data, close resources and establish shutdownComplete.}
+\label{Figure:AssignmentThreeStop}
+\end{figure}
+\end{landscape}
+
+\subsection{FTDI SDK Read Error}
+\ClassRef{FtdiSource} returns ReadError with diagnostic context and no
+qualified snapshot for the failed call. The reader posts onFault(ReadError)
+to \ClassRef{AcquisitionSession}; the controller latches and exposes the fault,
+closes admission and enters Stopping. Previously accepted records drain if
+the sink remains healthy; their successful writes do not clear the read fault.
+After both contexts settle, the lifecycle completes in Faulted. No automatic
+retry, loss-free interval or recovery deadline is implied. A later explicit
+new session repeats the qualification gate. If storage also fails, the failure
+accounting in \hyperref[Section:AssignmentThreeContracts]{the contracts} takes
+precedence over the healthy-sink drain path.
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\resizebox{.94\linewidth}{!}{\input{TikZ/dsnAssignmentThreeProcess/dsnFTDIReadErrorSequence.tex}}
+\caption{UML sequence diagram: an SDK read error is reported, new admission stops, and accepted data follows the shared cleanup path.}
+\label{Figure:AssignmentThreeReadError}
+\end{figure}
+\end{landscape}
+
+\subsection{Session State Machine}
+The states are a proposed minimal set chosen for different externally meaningful
+resource/admission conditions, not copied from a later architecture. Idle is
+quiescent without fault; Starting has unfinished preparation and closed
+admission; Running permits qualified publication; Stopping has closed admission
+but settlement/drain/closure may remain; Faulted is quiescent after failed cleanup
+or a latched session fault. Fault visibility begins during Stopping and does not
+wait for Faulted. Stale is a sample-freshness status orthogonal to lifecycle;
+it is not proof that workers are stopped. A fault after a stop request keeps
+the fault outcome even if all buffered records are later written.
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\resizebox{.88\linewidth}{!}{\input{TikZ/dsnAssignmentThreeProcess/dsnFTDIStateMachine.tex}}
+\caption{UML state-machine diagram: readiness, admission, fault latching and actual shutdown completion govern legal session transitions.}
+\label{Figure:AssignmentThreeState}
+\end{figure}
+\end{landscape}
+\begin{landscape}
+\small
+\begin{tabularx}{\linewidth}{L{2.4cm}YYL{2.7cm}}
+\caption{Assignment 3 Transition Contract\label{Table:AssignmentThreeTransitions}}\\
+\toprule
+\textbf{Source} & \textbf{Event / guard} & \textbf{Effect} & \textbf{Destination}\\
+\midrule\endfirsthead
+\textbf{Source} & \textbf{Event / guard} & \textbf{Effect} & \textbf{Destination}\\
+\midrule\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule\endlastfoot
+Idle or Faulted & start(config) [previous contexts exited; failure acknowledged if needed] & Create fresh session/epoch; keep admission closed; asynchronously prepare workers. & Starting\\
+Starting & bothReady [no stop/fault pending] & Open admission, activate both workers; reject stale readiness events from an old epoch. & Running\\
+Starting or Running & requestStop & Close admission; request reader settlement; arrange closure even if preparation was unfinished. & Stopping\\
+Starting or Running & onFault(cause), including SDK ReadError or queue Full & Latch/report fault; close admission; settle and clean up. Full additionally counts rejected offer. & Stopping\\
+Stopping & onFault(cause) & Retain all causes and uncertain/pending accounting; do not reopen admission. & Stopping\\
+Stopping & shutdownComplete [both contexts exited; no fault; closures successful] & Finalize successful recording and keep completion/status visible. & Idle\\
+Stopping & shutdownComplete [fault latched or any closure failed] & Finalize failure outcome and counts; no success claim. & Faulted\\
+Starting, Running or Stopping & repeat Start / duplicate Stop & Reject busy Start; Stop is idempotent. Dispatch by current session identity. & Unchanged\\
+Any active state & status tick / stale observation & Update freshness from last valid publication independently of read progress. & Lifecycle unchanged\\
+\end{tabularx}
+\normalsize
+\end{landscape}

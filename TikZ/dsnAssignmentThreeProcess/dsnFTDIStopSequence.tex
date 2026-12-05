@@ -1,0 +1,34 @@
+\begin{tikzpicture}[font=\scriptsize,
+ head/.style={draw,align=center,text width=2.55cm,minimum height=.85cm,inner sep=3pt,font=\fontsize{7}{8}\selectfont},
+ call/.style={-{Latex[length=1.8mm]}},
+ event/.style={-{Straight Barb[length=2mm,width=2mm]}},
+ ret/.style={dashed,-{Latex[length=1.8mm]}}]
+\node[head] (ctl) at (0,0) {\ClassRef{AcquisitionSession}};
+\draw[densely dashed,gray] (0,-.45)--(0,-12.2);
+\node[head] (rd) at (3,0) {\ClassRef{AcquisitionWorker}};
+\draw[densely dashed,gray] (3,-.45)--(3,-12.2);
+\node[head] (src) at (6,0) {\ClassRef{ISampleSource}};
+\draw[densely dashed,gray] (6,-.45)--(6,-12.2);
+\node[head] (q) at (9,0) {\ClassRef{SampleQueue}};
+\draw[densely dashed,gray] (9,-.45)--(9,-12.2);
+\node[head] (wr) at (12,0) {\ClassRef{RecordingWorker}};
+\draw[densely dashed,gray] (12,-.45)--(12,-12.2);
+\node[head] (sink) at (15,0) {\ClassRef{IRecordSink}};
+\draw[densely dashed,gray] (15,-.45)--(15,-12.2);
+\node[anchor=west,fill=white] at (-1,-.85) {Entry: operator requestStop closes admission; SDK read error uses the same settlement gate.};\draw[call] (0,-1.45)--node[above,fill=white,inner sep=1pt] {closeAdmission()} (9,-1.45);
+\draw[event] (0,-2.05)--node[above,fill=white,inner sep=1pt] {requestStop()} (3,-2.05);
+\draw[ret] (6,-2.65)--node[above,fill=white,inner sep=1pt] {in-flight read settles} (3,-2.65);
+\draw[call] (3,-3.25)--node[above,fill=white,inner sep=1pt] {closeProducer()} (9,-3.25);
+\draw[call] (3,-3.85)--node[above,fill=white,inner sep=1pt] {close()} (6,-3.85);
+\draw[ret] (6,-4.45)--node[above,fill=white,inner sep=1pt] {Closed or error} (3,-4.45);
+\draw[event] (3,-5.05)--node[above,fill=white,inner sep=1pt] {onClosed(Reader,result)} (0,-5.05);
+\draw[dsnBlue] (7.45,-5.6) rectangle (16.4,-9.25);
+\node[anchor=west,fill=white] at (7.55,-5.6) {loop: drain accepted FIFO until End};\draw[call] (12,-6.2)--node[above,fill=white,inner sep=1pt] {pop()} (9,-6.2);
+\draw[ret] (9,-6.8)--node[above,fill=white,inner sep=1pt] {record or End} (12,-6.8);
+\draw[call] (12,-7.4)--node[above,fill=white,inner sep=1pt] {write(record) [not End]} (15,-7.4);
+\draw[ret] (15,-8)--node[above,fill=white,inner sep=1pt] {Written [healthy sink]} (12,-8);
+\node[align=center,fill=white] at (11.8,-8.7) {End only when producerClosed and empty.\\Sink failure uses explicit uncertain/abandoned accounting.};\draw[call] (12,-9.75)--node[above,fill=white,inner sep=1pt] {close()} (15,-9.75);
+\draw[ret] (15,-10.35)--node[above,fill=white,inner sep=1pt] {Closed or CloseFailed} (12,-10.35);
+\draw[event] (12,-10.95)--node[above,fill=white,inner sep=1pt] {onClosed(Writer,result)} (0,-10.95);
+\node[align=center,fill=white] at (7.5,-11.8) {Controller also waits for both context exits, then emits shutdownComplete.\\No fault + successful closure leads to Idle; any latched fault leads to Faulted.};
+\end{tikzpicture}

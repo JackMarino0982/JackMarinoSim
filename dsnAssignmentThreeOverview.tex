@@ -1,0 +1,88 @@
+\section{Assignment 3: Initial FTDI Host Architecture}
+\label{Section:AssignmentThreeOverview}
+\ArchitectureID{ARC-005}: \textbf{Proposed for human review; not implemented}.
+Prepared December 5, 2026. Owner: Jack Marino; decision date: TBD.
+Source: Section 4.25, printed pages 103--105 of the supplied student manual
+\cite[Section 4.25]{MSEStudent147}. The instructor requested independently
+developed UML alternatives before consulting the later reference architecture.
+Only the assignment section and earlier modeling guidance were used; later
+reference-architecture chapters were not consulted for this proposal.
+
+\paragraph{Boundary and continuity.}
+The subject is the host application receiving sensor data through an FTDI
+SDK, recording selected samples to a file, and reporting status to an operator.
+Sensor/ADC hardware, USB device and FTDI SDK implementation are external to
+the application logic; the SDK adapter and file adapter are inside it.
+The external file system supplies storage. This refines the host portion of
+\ChapterRef{SystemContext}; it does not replace the confirmed ADC0804--FT245R
+path with Arduino USB. The owner reports owning an Uno, ADC0804LCN,
+SN74LS193N and blue potentiometer; the proposed Uno breadboard experiment is
+not evidence that an FTDI device, SDK or Live Hardware path has been integrated.
+Actual device/driver/API and hardware acceptance remain TBD, owner Jack Marino,
+decision date TBD. Existing Python 3, Tkinter and JSON Lines choices under
+\ArchitectureRef{ARC-004} are retained; no language change is implied by UML.
+
+\paragraph{Design drivers.}
+\UserStoryRef{US-01} needs understandable current/fault status;
+\UserStoryRef{US-02} needs acquisition while prior data is processed/delivered;
+\UserStoryRef{US-04} needs a documented boundary.
+
+The representative requirements and their planned evidence are allocated in \hyperref[Table:AssignmentThreeTrace]{the Assignment 3 design trace}.
+Their existing obligation statements and all main/supporting IDs are unchanged.
+This initial recording design does not claim to complete all 12 requirements,
+replay design, protected configuration, platform qualification, or OMS integration.
+The retained Week 2 views describe the wider system; the Assignment 3 views
+below define the proposed recording-session refinement. No existing simulator
+implementation or software test is presented as implementing this architecture.
+\small
+\begin{tabularx}{\linewidth}{L{3cm}YY}
+\caption{Architecture Alternatives for Assignment 3\label{Table:AssignmentThreeAlternatives}}\\
+\toprule
+\textbf{Option} & \textbf{Trade-off} & \textbf{Disposition}\\
+\midrule\endfirsthead
+\textbf{Option} & \textbf{Trade-off} & \textbf{Disposition}\\
+\midrule\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule\endlastfoot
+A: One synchronous read/write loop & Few moving parts and simple ordering. File writes and blocking reads delay the next operation and stop dispatch. & Retained alternative; weak fit for continuous acquisition while recording.\\
+B: Two I/O workers and a finite FIFO & Reader and writer operate independently. Explicit handoff and ordering; finite capacity and shutdown coordination must be designed. & Recommended initial proposal; all following Assignment 3 views use B.\\
+C: Event-driven asynchronous I/O pipeline & Completion events can avoid blocking one dispatcher. Requires well-defined asynchronous SDK/file APIs, cancellation and callback lifetimes. & Retained alternative; SDK capabilities are not selected, so added lifecycle complexity is not justified yet.\\
+\end{tabularx}
+\normalsize
+
+\subsection{Recommended Initial Proposal and Consequences}
+Use two I/O workers with a bounded FIFO of immutable sample snapshots and a
+serialized session controller. The controller handles commands/status without
+performing blocking SDK/file calls in its control context. Startup preparation,
+SDK reads, file writes and device/file closure run in their owning I/O contexts;
+the sequence drawings show logical messages, not blocking GUI calls.
+The reader may progress while the writer handles earlier records, within the
+approved envelope. A finite buffer cannot guarantee zero loss or a sustained
+rate; capacity, workload, timeouts and scheduling budgets remain TBD.
+
+For this draft, a full queue rejects the newly offered record, counts the
+rejection, reports discontinuity and requests fault shutdown; it does not
+silently overwrite older accepted records. A read error reports the SDK code,
+closes admission and drains previously accepted records. These are proposed
+overflow/error policies for review under the existing parameter decisions,
+not approved requirements or guarantees. A file write failure prohibits a
+successful-recording claim and invokes explicit abandonment/accounting.
+\hyperref[Section:AssignmentThreeContracts]{The handoff and shutdown contracts}
+are authoritative for the details. Reconsider B if measurements cannot meet
+an approved envelope or stop requirement, the SDK cannot provide bounded
+read settlement, or concurrency costs outweigh its benefit. Alternatives and
+the evidence supporting a change must be recorded before replacing the model.
+
+\paragraph{Where to review the design.}
+\UseCaseRef{UC-07} defines the operator scenario;
+\hyperref[Section:AssignmentThreeLogical]{Logical View} owns the class diagram,
+responsibility register and interface contracts;
+\hyperref[Section:AssignmentThreeProcess]{Process View} owns normal, stop and
+read-error sequences and the state machine;
+\hyperref[Table:AssignmentThreeTrace]{Traceability} connects the views to
+existing evidence plans. \hyperref[Section:AssignmentThreeReview]{Release}
+owns the review worksheet and submission inventory. Optional activity and
+deployment views are omitted: the sequence concurrency frame and explicit
+host/SDK boundary answer their present questions without additional drawings.

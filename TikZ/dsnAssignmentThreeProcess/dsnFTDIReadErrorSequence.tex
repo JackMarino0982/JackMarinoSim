@@ -1,0 +1,30 @@
+\begin{tikzpicture}[font=\scriptsize,
+ head/.style={draw,align=center,text width=2.55cm,minimum height=.85cm,inner sep=3pt,font=\fontsize{7}{8}\selectfont},
+ call/.style={-{Latex[length=1.8mm]}},
+ event/.style={-{Straight Barb[length=2mm,width=2mm]}},
+ ret/.style={dashed,-{Latex[length=1.8mm]}}]
+\node[head] (src) at (0,0) {\ClassRef{ISampleSource}};
+\draw[densely dashed,gray] (0,-.45)--(0,-10.3);
+\node[head] (rd) at (3,0) {\ClassRef{AcquisitionWorker}};
+\draw[densely dashed,gray] (3,-.45)--(3,-10.3);
+\node[head] (ctl) at (6,0) {\ClassRef{AcquisitionSession}};
+\draw[densely dashed,gray] (6,-.45)--(6,-10.3);
+\node[head] (q) at (9,0) {\ClassRef{SampleQueue}};
+\draw[densely dashed,gray] (9,-.45)--(9,-10.3);
+\node[head] (wr) at (12,0) {\ClassRef{RecordingWorker}};
+\draw[densely dashed,gray] (12,-.45)--(12,-10.3);
+\node[head] (sink) at (15,0) {\ClassRef{IRecordSink}};
+\draw[densely dashed,gray] (15,-.45)--(15,-10.3);
+\draw[call] (3,-1)--node[above,fill=white,inner sep=1pt] {read()} (0,-1);
+\draw[ret] (0,-1.7)--node[above,fill=white,inner sep=1pt] {ReadError(SDK code)} (3,-1.7);
+\draw[event] (3,-2.4)--node[above,fill=white,inner sep=1pt] {onFault(ReadError)} (6,-2.4);
+\draw[call] (6,-3.1)--node[above,fill=white,inner sep=1pt] {closeAdmission()} (9,-3.1);
+\node[draw,align=center,fill=white] at (6,-4.05) {Latch/report fault immediately; state = Stopping.\\Failed read produces no qualified snapshot.};\draw[call] (3,-5)--node[above,fill=white,inner sep=1pt] {closeProducer()} (9,-5);
+\draw[call] (3,-5.7)--node[above,fill=white,inner sep=1pt] {close()} (0,-5.7);
+\draw[event] (3,-6.4)--node[above,fill=white,inner sep=1pt] {onClosed(Reader,result)} (6,-6.4);
+\draw[call] (12,-7.1)--node[above,fill=white,inner sep=1pt] {pop()} (9,-7.1);
+\draw[ret] (9,-7.8)--node[above,fill=white,inner sep=1pt] {previously accepted record / End} (12,-7.8);
+\draw[dsnBlue] (-1.3,-8.6) rectangle (16.4,-10.1);
+\node[anchor=west,fill=white] at (-1.2,-8.6) {ref};
+\node[align=center] at (7.5,-9.35) {\hyperref[Figure:AssignmentThreeStop]{Reuse the shared drain, sink-close and context-exit sequence.}\\Healthy sink drains accepted records; the SDK fault remains latched.\\Completion reaches Faulted; restarting requires a new qualified session.};
+\end{tikzpicture}

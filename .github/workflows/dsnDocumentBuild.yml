@@ -2,7 +2,7 @@ name: Architecture document
 on:
   pull_request:
   push:
-    branches: [week1-adc-architecture, week2]
+    branches: [week1-adc-architecture, week2, week3-uml-architecture]
   workflow_dispatch:
 
 concurrency:
@@ -27,6 +27,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-bibtex-extra texlive-extra-utils latexmk lmodern poppler-utils
       - name: Build complete architecture book
         run: |
+          python3 dsnCheckArchitecture.py | tee dsnArchitectureChecks.txt
           git rev-parse HEAD > dsnBuildRevision.txt
           git ls-files > dsnSourceInventory.txt
           git ls-files -z | xargs -0 sha256sum > dsnSourceSHA256.txt
@@ -47,6 +48,7 @@ jobs:
         with:
           name: dsnArchitecture
           path: |
+            dsnArchitectureChecks.txt
             dsnBuildRevision.txt
             dsnSourceInventory.txt
             dsnSourceSHA256.txt

@@ -1,0 +1,122 @@
+\section{Assignment 3: Initial Class Model}
+\label{Section:AssignmentThreeLogical}
+The following classes and interfaces refine the logical responsibilities under
+\ArchitectureRef{ARC-005}. This is a proposed design, not a claim that the
+simulator is organized this way. The diagram shows a prepared session with one
+source, sink, queue, reader, writer and status object; idle resource handles
+may be closed. Multiplicity is not a claim that several sessions are supported.
+Class-name links go to individual canonical responsibility entries below.
+Selected associations are drawn; the register defines all ownership and
+principal collaborators. Diamonds explicitly mean exclusive lifetime ownership,
+not merely a stored reference. The queue capacity symbol C is not a numeric allocation.
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\resizebox{.94\linewidth}{!}{\input{TikZ/dsnAssignmentThreeLogical/dsnFTDIClasses.tex}}
+\caption{UML class diagram: proposed acquisition, FIFO handoff, recording and session-control responsibilities.}
+\label{Figure:AssignmentThreeClasses}
+\end{figure}
+\end{landscape}
+\begin{landscape}
+\small
+\begin{tabularx}{\linewidth}{L{3.7cm}YYY}
+\caption{Assignment 3 Class Responsibility Register\label{Table:AssignmentThreeClasses}}\\
+\toprule
+\textbf{Class / interface} & \textbf{Purpose and responsibilities} & \textbf{Collaboration, ownership and lifetime} & \textbf{Principal features}\\
+\midrule\endfirsthead
+\textbf{Class / interface} & \textbf{Purpose and responsibilities} & \textbf{Collaboration, ownership and lifetime} & \textbf{Principal features}\\
+\midrule\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule\endlastfoot
+\phantomsection\label{Class:A3-AcquisitionSession}\texttt{AcquisitionSession} & Own the session lifecycle and serialize control events.\par\textbf{Responsibilities:} Coordinate start, readiness, stop and faults; latch error cause; publish lifecycle outcome only after both I/O contexts have closed their resources. & \textbf{Collaborators:} \ClassRef{AcquisitionWorker}, \ClassRef{RecordingWorker}, \ClassRef{SampleQueue}, \ClassRef{SessionStatus}\par\textbf{Ownership/lifetime:} Creates and exclusively owns one of each worker, queue and status, and one source/sink instance per prepared session. Releases them only after both contexts settle; collaborators borrow them. & \texttt{start(config)}\par\texttt{requestStop()}\par\texttt{onReady(role)}\par\texttt{onFault(cause)}\par\texttt{onClosed(role,result)}\par\texttt{finishShutdown()}\\
+\phantomsection\label{Class:A3-AcquisitionWorker}\texttt{AcquisitionWorker} & Produce qualified local samples through the source contract.\par\textbf{Responsibilities:} Prepare/open the source; on activation read/qualify; attempt FIFO handoff; report publication or rejected/lost observations; settle an in-flight read, close the producer end and close the source in its own context. & \textbf{Collaborators:} \ClassRef{AcquisitionSession}, \ClassRef{SampleQueue}, \ClassRef{SessionStatus}, \ClassRef{ISampleSource}\par\textbf{Ownership/lifetime:} Session-owned worker. Borrows source/queue/status until its context has exited. Owns each read result until accepted handoff or explicit rejection. & \texttt{prepare(config)}\par\texttt{activate()}\par\texttt{requestStop()}\par\texttt{run()}\par\texttt{closeSource()}\\
+\phantomsection\label{Class:A3-RecordingWorker}\texttt{RecordingWorker} & Consume accepted records and report recording outcome.\par\textbf{Responsibilities:} Prepare/open the sink; pop FIFO records; write in order; drain after producer closure. On sink failure, atomically close queue admission first, post the fault, account the uncertain current item and abandoned pending entries, close the sink and report closure. & \textbf{Collaborators:} \ClassRef{AcquisitionSession}, \ClassRef{SampleQueue}, \ClassRef{SessionStatus}, \ClassRef{IRecordSink}\par\textbf{Ownership/lifetime:} Session-owned worker. Borrows sink/queue/status. Owns a popped snapshot until its write outcome is resolved; retains failed/uncertain accounting. & \texttt{prepare(path)}\par\texttt{activate()}\par\texttt{run()}\par\texttt{closeSink()}\\
+\phantomsection\label{Class:A3-SampleQueue}\texttt{SampleQueue} & Own a bounded FIFO and the admission/producer-end synchronization.\par\textbf{Responsibilities:} Serialize push versus closeAdmission; distinguish Accepted, Full and Closed. Preserve FIFO order; pop waits for data or yields End only after producerClosed and empty. Account abandoned pending entries. & \textbf{Collaborators:} \ClassRef{AcquisitionSession}, \ClassRef{AcquisitionWorker}, \ClassRef{RecordingWorker}, \ClassRef{SampleRecord}\par\textbf{Ownership/lifetime:} Session-owned; exclusively owns 0..C immutable queued snapshot values. Successful pop transfers one value to the writer. Capacity C is configured, positive and TBD for approval. & \texttt{openAdmission()}\par\texttt{tryPush(record)}\par\texttt{closeAdmission()}\par\texttt{closeProducer()}\par\texttt{pop()}\par\texttt{abandonRemaining()}\\
+\phantomsection\label{Class:A3-SessionStatus}\texttt{SessionStatus} & Provide coherent session, freshness and recording observations.\par\textbf{Responsibilities:} Retain epoch, fault latch, publication time, qualification and accepted/written/rejected/uncertain counts. Evaluate stale state without requiring a new SDK read; expose a thread-safe snapshot. & \textbf{Collaborators:} \ClassRef{AcquisitionSession}, \ClassRef{AcquisitionWorker}, \ClassRef{RecordingWorker}\par\textbf{Ownership/lifetime:} Session-owned; synchronized updates and copied read snapshots. UI borrows access and never mutates worker-owned sample data. & \texttt{published(record,time)}\par\texttt{written(id)}\par\texttt{rejected(id)}\par\texttt{latchFault(cause)}\par\texttt{tick(now)}\par\texttt{snapshot()}\\
+\phantomsection\label{Class:A3-SampleRecord}\texttt{SampleRecord} & Represent one immutable qualified or explicitly unqualified sample snapshot.\par\textbf{Responsibilities:} Carry original 8-bit code, validity, source timestamp, sequence and epoch, with timing-quality metadata. Unknown event time stays unqualified; USB arrival is not substituted for physical sample time. & \textbf{Collaborators:} \ClassRef{RecordingWorker}, \ClassRef{SampleQueue}, \ClassRef{ISampleSource}, \ClassRef{IRecordSink}\par\textbf{Ownership/lifetime:} A value with one owner at each pipeline stage; copying creates a new value. No mutable SDK buffer or borrowed pointer survives a read or queue handoff. & \texttt{code}\par\texttt{validity}\par\texttt{timestamp}\par\texttt{sequence}\par\texttt{epoch}\par\texttt{timingQuality}\\
+\phantomsection\label{Class:A3-ISampleSource}\texttt{ISampleSource} & Define the application-facing acquisition contract.\par\textbf{Responsibilities:} Open/configure; read returns RecordReady(snapshot), Canceled or ReadError(code), with explicit qualification. Define finite read settlement/cancellation behavior before implementation. Failure bytes cannot become valid samples. & \textbf{Collaborators:} \ClassRef{AcquisitionWorker}, \ClassRef{FtdiSource}\par\textbf{Ownership/lifetime:} Session owns the concrete instance; worker borrows it. Caller owns returned snapshot; SDK handle/buffer never escapes this boundary. & \texttt{open(config)}\par\texttt{read()}\par\texttt{cancelRead()}\par\texttt{close()}\\
+\phantomsection\label{Class:A3-FtdiSource}\texttt{FtdiSource} & Adapt the selected FTDI SDK to ISampleSource.\par\textbf{Responsibilities:} Own the SDK handle and private read buffer; assemble complete records, apply approved qualification/event/epoch mapping, translate errors and settle cancellation. Exact SDK/device mode and framing remain TBD. & \textbf{Collaborators:} \ClassRef{AcquisitionWorker}, \ClassRef{ISampleSource}\par\textbf{Ownership/lifetime:} Session owns this instance; SDK handle/buffer belong to it until close completes in the reader context. Cancellation thread-safety must be confirmed for the selected SDK. & \texttt{open(config)}\par\texttt{read()}\par\texttt{cancelRead()}\par\texttt{close()}\\
+\phantomsection\label{Class:A3-IRecordSink}\texttt{IRecordSink} & Define ordered recording and observable failure semantics.\par\textbf{Responsibilities:} Open destination; write one immutable snapshot; distinguish Written from Failed/Uncertain. Close reports Closed or CloseFailed. Written does not imply power-loss durability. & \textbf{Collaborators:} \ClassRef{RecordingWorker}, \ClassRef{JsonLinesSink}\par\textbf{Ownership/lifetime:} Session owns the concrete sink; worker borrows it. write borrows a snapshot only until it returns and never retains an unowned mutable reference. & \texttt{open(path)}\par\texttt{write(record)}\par\texttt{close()}\\
+\phantomsection\label{Class:A3-JsonLinesSink}\texttt{JsonLinesSink} & Encode source metadata into the owner-selected JSON Lines recording format.\par\textbf{Responsibilities:} Own the file handle, preserve record order and original fields/epoch, detect write/close errors and report uncertainty. Detailed schema, partial-record handling and durability policy remain TBD. & \textbf{Collaborators:} \ClassRef{RecordingWorker}, \ClassRef{IRecordSink}\par\textbf{Ownership/lifetime:} Session owns this instance; it exclusively owns its file handle until closed by the writer context. Source snapshots remain immutable. & \texttt{open(path)}\par\texttt{write(record)}\par\texttt{close()}\\
+\end{tabularx}
+\normalsize
+\end{landscape}
+
+\noindent\textbf{Register navigation:} \hyperref[Figure:AssignmentThreeClasses]{Class diagram}; \hyperref[Table:AssignmentThreeTrace]{design trace}; \hyperref[Section:AssignmentThreeContracts]{contracts}.
+\subsection{Interface, Handoff and Shutdown Contracts}
+\label{Section:AssignmentThreeContracts}
+These proposed contracts are design decisions under \ArchitectureRef{ARC-005},
+not rewritten requirements. They refine \hyperref[Table:SoftwareConnections]{the
+earlier conceptual connections}; unresolved numeric/SDK policies remain open.
+\begin{enumerate}
+\item \textbf{Preparation and control.} \ClassRef{AcquisitionSession} serializes
+start, readiness, stop and fault events. Each worker posts fault events before
+its closure/exit notifications on an ordered channel; prior-session events are
+rejected by epoch. Worker prepare/open requests are
+asynchronous logical messages; no blocking SDK/file call runs on the controller
+or Tkinter UI context. Only after both workers report ready does the controller
+open admission and activate them. Before readiness, stop/fault still triggers
+resource settlement, including any open request already in flight.
+\item \textbf{Source result and event identity.} \ClassRef{ISampleSource}
+separates a complete snapshot from a canceled read or SDK error. Partial bytes,
+old buffers and missing source timing cannot be called a newly qualified
+conversion. \ClassRef{FtdiSource} owns assembly/qualification according to the
+still-TBD hardware and record contracts; no new decoder or timestamp guarantee
+is asserted. Sequence increases within an epoch; restarted sessions receive
+explicit epoch identity. Exact schema, wrap and clock interpretation remain TBD.
+\item \textbf{Admission.} For this proposal,
+successful \ClassRef{SampleQueue}.tryPush commits a copied immutable record and
+a coherent live-publication observation; full/closed returns do not count as
+publication. Explicitly unqualified records retain that validity; only a valid publication advances the last-valid freshness clock. The admission gate and push share a synchronization boundary, so
+a record is either admitted before gate closure or rejected after it. Publication
+time is not disk-write time or physical ADC event time. Capacity C is finite,
+positive and must be approved before use. Each rejected offer is accounted;
+the full-queue policy proposes fault-stop rather than silent overwrite.
+\item \textbf{Ownership and concurrent access.} The source produces a caller-owned
+snapshot; successful handoff transfers/copies it into queue-owned value storage;
+pop transfers that value to \ClassRef{RecordingWorker}. A synchronous write
+borrows it for the duration of the call. SDK buffers cannot be retained across
+calls. FIFO operations, gate closure and status snapshots synchronize concurrent
+access; UI observes copies through \ClassRef{SessionStatus}. Exact primitives
+remain TBD. No worker waits for its peer while holding a queue/status lock.
+\item \textbf{Stop and SDK read error.} Stop closes admission first and requests
+reader settlement; no new read is begun after the reader observes that request.
+A read already in flight is canceled or returns within the approved timeout.
+Any late result is rejected/accounted under the gate, not published into the
+stopped session. The reader closes the producer end only after that result is
+settled, then closes its source. The writer drains FIFO-accepted records to End
+and closes its sink. A read error follows this same path with an immediately
+visible latched fault; its failed read produces no sample. Automatic retry or
+reconnection is not selected. SDK cancellation/timeout capability remains TBD.
+\item \textbf{Storage failure.} \ClassRef{IRecordSink}.write returning Written
+means the declared ordered-write contract succeeded; it is not a power-loss
+durability guarantee. Failed or partial writes mark the current item uncertain;
+pending queue entries are explicitly abandoned/accounted, not counted written.
+The writer first atomically closes queue admission, then posts the sink fault
+and abandons pending entries under the queue lock. A racing producer therefore
+either committed before gate closure and is accounted, or is rejected after it;
+no accepted item can arrive after abandonment. The reader still settles before
+cleanup completes. A close failure also latches a fault. Exact partial-record
+representation, persisted counters and retention/recovery policy remain TBD.
+\item \textbf{Completion.} A worker reports onClosed only after its loop has
+finished, its in-flight operation is resolved, and resource close has returned
+success or an explicit error. The worker then exits; the controller waits for
+both context-exit acknowledgments before shutdownComplete. Idle follows only
+with no latched fault and successful closure; otherwise completion reaches
+Faulted with counters/error visible. A hanging read/write/close leaves Stopping,
+not a fabricated completion. No stop deadline is claimed until each blocking
+operation has a bounded settlement contract. New sessions cannot reuse the old
+queue, handles or epoch until cleanup is complete.
+\item \textbf{Freshness and restart.} Status tick runs independently of incoming
+reads and reflects the actual last valid publication. Draining old records does
+not refresh live validity. Restart is an explicit new-session action after
+acknowledged failure and complete cleanup; it repeats identity/configuration/time
+qualification and needs a newly completed sample before valid output. Exact
+qualification predicates and detection schedules remain TBD. This design alone
+does not pass \RequirementRef{REQ-F-010} or \RequirementRef{REQ-SMP-02}.
+\end{enumerate}
+Every unresolved value in these contracts has owner Jack Marino and decision
+date TBD. \hyperref[Table:AssignmentThreeOpenDecisions]{The decision ledger}
+identifies the affected baseline parameters and required closure evidence.

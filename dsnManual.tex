@@ -44,16 +44,16 @@
 % Replace the values below when starting a project.
 \newcommand{\FileNamespace}{dsn}
 \newcommand{\ProjectName}{Embedded ADC System}
-\newcommand{\DocumentVersion}{0.6 (Week 2)}
-\newcommand{\DocumentStatus}{Week 2 Draft --- Review Pending}
+\newcommand{\DocumentVersion}{0.7 (Assignment 3)}
+\newcommand{\DocumentStatus}{Assignment 3 Draft --- Review Pending}
 \newcommand{\DocumentOwner}{Jack Marino}
 \newcommand{\Organization}{Stevens Institute of Technology}
-\newcommand{\DocumentDate}{November 24, 2026}
+\newcommand{\DocumentDate}{December 5, 2026}
 \newcommand{\VERSION}{Version \DocumentVersion}
 
 
 \hypersetup{
-  pdftitle={Embedded ADC System - Week 2 Architecture},
+  pdftitle={Embedded ADC System - Assignment 3 FTDI Architecture},
   pdfauthor={Jack Marino},
   pdfcreator={Darian Muresan, Ph.D., with OpenAI Codex and Anthropic Claude Code},
   pdfsubject={Week 2 verification, validation, evidence traceability and proposed OMS decision},
@@ -91,10 +91,11 @@
 \newcommand{\ValidationID}[1]{\ArtifactID{Validation}{#1}}
 \newcommand{\ValidationRef}[1]{\ArtifactRef{Validation}{#1}}
 
+\newcommand{\ClassRef}[1]{\hyperref[Class:A3-#1]{\texttt{#1}}}
 \newcommand{\ChapterLabel}[1]{\label{Chapter:#1}}
 \newcommand{\ChapterRef}[1]{\hyperref[Chapter:#1]{Chapter~\ref*{Chapter:#1}}}
 \newcommand{\StatusPass}{\textbf{\footnotesize\textcolor{dsnGreen}{PASS}}}
-\newcommand{\StatusPending}{\textbf{\footnotesize\textcolor{dsnGray}{PENDING}}}
+\newcommand{\StatusPending}{\textbf{\footnotesize\textcolor{dsnGray}{PENDING}}\xspace}
 \newcommand{\StatusFail}{\textbf{\footnotesize\textcolor{dsnRed}{FAIL}}}
 \newcommand{\ReqStatusOpen}{\textbf{\textcolor{dsnGray}{Open}}}
 \newcommand{\ReqStatusInProgress}{\textbf{\textcolor{dsnBlue}{In Progress}}}
@@ -155,7 +156,7 @@
 \rhead{\small\thepage}
 \lfoot{\small\ProjectName}
 \cfoot{\footnotesize SPE 800}
-\rfoot{\footnotesize W2 Draft}
+\rfoot{\footnotesize A3 Draft}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
