@@ -12,6 +12,8 @@ assert len(definitions) == len(set(definitions)) == 10, definitions
 class_diagram = ROOT / "TikZ/dsnAssignmentThreeLogical/dsnFTDIClasses.tex"
 assert set(re.findall(r"\\ClassRef\{([^}]+)\}", drawings[class_diagram])) == set(definitions)
 for path, content in {**docs, **drawings}.items():
+    if "AssignmentThree" in str(path):
+        assert not re.search(r"\\\\\[[A-Za-z]", content), (path.name, "Guard text after a line break must be braced")
     for name in re.findall(r"\\ClassRef\{([^}]+)\}", content):
         if name != "#1":
             assert name in definitions, (path.name, name)

@@ -44,6 +44,7 @@ not merely a stored reference. The queue capacity symbol C is not a numeric allo
 \normalsize
 \end{landscape}
 
+\noindent\textbf{Register navigation:} \hyperref[Figure:AssignmentThreeClasses]{Class diagram}; \hyperref[Table:AssignmentThreeTrace]{design trace}; \hyperref[Section:AssignmentThreeContracts]{contracts}.
 \subsection{Interface, Handoff and Shutdown Contracts}
 \label{Section:AssignmentThreeContracts}
 These proposed contracts are design decisions under \ArchitectureRef{ARC-005},
@@ -68,7 +69,7 @@ explicit epoch identity. Exact schema, wrap and clock interpretation remain TBD.
 \item \textbf{Admission.} For this proposal,
 successful \ClassRef{SampleQueue}.tryPush commits a copied immutable record and
 a coherent live-publication observation; full/closed returns do not count as
-publication. The admission gate and push share a synchronization boundary, so
+publication. Explicitly unqualified records retain that validity; only a valid publication advances the last-valid freshness clock. The admission gate and push share a synchronization boundary, so
 a record is either admitted before gate closure or rejected after it. Publication
 time is not disk-write time or physical ADC event time. Capacity C is finite,
 positive and must be approved before use. Each rejected offer is accounted;
