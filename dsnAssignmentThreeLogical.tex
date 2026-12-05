@@ -65,7 +65,7 @@ conversion. \ClassRef{FtdiSource} owns assembly/qualification according to the
 still-TBD hardware and record contracts; no new decoder or timestamp guarantee
 is asserted. Sequence increases within an epoch; restarted sessions receive
 explicit epoch identity. Exact schema, wrap and clock interpretation remain TBD.
-\item \textbf{Admission is the local publication point.} For this proposal,
+\item \textbf{Admission.} For this proposal,
 successful \ClassRef{SampleQueue}.tryPush commits a copied immutable record and
 a coherent live-publication observation; full/closed returns do not count as
 publication. The admission gate and push share a synchronization boundary, so
