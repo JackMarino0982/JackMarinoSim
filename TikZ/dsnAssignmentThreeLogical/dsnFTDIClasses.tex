@@ -3,16 +3,16 @@
  own/.style={{Diamond[length=2.5mm,width=2.1mm]}-},
  dep/.style={-{Latex[length=2mm]}},
  realize/.style={dashed,-{Triangle[open,length=3mm,width=3mm]}}]
-\node[cls] (session) at (0,5.6) {\ClassRef{AcquisitionSession}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize start; requestStop\onReady; onFault\onClosed; finishShutdown}};
-\node[cls] (reader) at (-6,2.8) {\ClassRef{AcquisitionWorker}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize prepare; activate; run\requestStop; closeSource}};
-\node[cls] (writer) at (6,2.8) {\ClassRef{RecordingWorker}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize prepare; activate; run\closeSink}};
-\node[cls] (queue) at (0,2.2) {\ClassRef{SampleQueue}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize openAdmission; tryPush; pop\closeAdmission; closeProducer\abandonRemaining}};
-\node[cls] (status) at (0,-0.6) {\ClassRef{SessionStatus}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize published; written; rejected\latchFault; tick; snapshot}};
+\node[cls] (session) at (0,5.6) {\ClassRef{AcquisitionSession}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize start; requestStop\\onReady; onFault\\onClosed; finishShutdown}};
+\node[cls] (reader) at (-6,2.8) {\ClassRef{AcquisitionWorker}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize prepare; activate; run\\requestStop; closeSource}};
+\node[cls] (writer) at (6,2.8) {\ClassRef{RecordingWorker}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize prepare; activate; run\\closeSink}};
+\node[cls] (queue) at (0,2.2) {\ClassRef{SampleQueue}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize openAdmission; tryPush; pop\\closeAdmission; closeProducer\\abandonRemaining}};
+\node[cls] (status) at (0,-0.6) {\ClassRef{SessionStatus}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize published; written; rejected\\latchFault; tick; snapshot}};
 \node[cls] (isource) at (-6,-0.4) {\textit{interface}\\\ClassRef{ISampleSource}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize open; read; cancelRead; close}};
 \node[cls] (isink) at (6,-0.4) {\textit{interface}\\\ClassRef{IRecordSink}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize open; write; close}};
-\node[cls] (source) at (-6,-3.5) {\ClassRef{FtdiSource}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize SDK handle and private buffer\open; read; cancelRead; close}};
-\node[cls] (sink) at (6,-3.5) {\ClassRef{JsonLinesSink}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize JSON Lines and file handle\open; write; close}};
-\node[cls] (record) at (0,-3.5) {\ClassRef{SampleRecord}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize code; validity; timestamp\sequence; epoch; timingQuality}};
+\node[cls] (source) at (-6,-3.5) {\ClassRef{FtdiSource}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize SDK handle and private buffer\\open; read; cancelRead; close}};
+\node[cls] (sink) at (6,-3.5) {\ClassRef{JsonLinesSink}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize JSON Lines and file handle\\open; write; close}};
+\node[cls] (record) at (0,-3.5) {\ClassRef{SampleRecord}\par\vspace{2pt}\hrule\vspace{3pt}{\scriptsize code; validity; timestamp\\sequence; epoch; timingQuality}};
 
 \draw[own] (session.west)--(-6,5.6)--(reader.north) node[pos=.85,left]{\scriptsize 1};
 \node[font=\scriptsize,above] at (-2.6,5.6) {1};

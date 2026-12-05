@@ -71,7 +71,8 @@ after Stop, and an empty queue being mistaken for completed shutdown. The
 proposed correction is a serialized admission gate plus producerClosed/End,
 resource-closure outcomes and context-exit acknowledgments. Storage failure
 also needs a separate uncertain/abandoned outcome rather than a promise to
-drain through a failed sink. These are proposed design corrections supported by
+drain through a failed sink. Its writer closes admission before abandoning
+queue contents, preventing a racing final push from becoming unaccounted. These are proposed design corrections supported by
 the written contracts; they are not measured tests or teammate acceptance.
 Actual build/link/layout inspection belongs to the exact-revision delivery
 manifest. Engineering verification/validation and team acceptance remain Pending.

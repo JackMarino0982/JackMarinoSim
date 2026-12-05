@@ -5,6 +5,6 @@
 \node[actor] (source) at (6,1.4) {Sensor / FTDI device and SDK};
 \node[actor] (storage) at (6,-1.4) {Storage system};
 \draw (operator.east)--(goal.west);
-\draw (source.west)--(3.5,1.4)--(3.5,0.4)--(goal.east |- 0,0.4);
-\draw (storage.west)--(3.5,-1.4)--(3.5,-0.4)--(goal.east |- 0,-0.4);
+\draw (source.west)--(3.5,1.4) |- (goal.20);
+\draw (storage.west)--(3.5,-1.4) |- (goal.-20);
 \end{tikzpicture}
