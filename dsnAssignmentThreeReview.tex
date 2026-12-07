@@ -1,0 +1,107 @@
+\section{Assignment 3 Technical Review Package}
+\label{Section:AssignmentThreeReview}
+Updated December 7, 2026. Branch: \texttt{week3-uml-architecture}, based on
+Week 2 commit \texttt{7c825a75fdc9}. Document version: 0.8 (Assignment 3).
+This package addresses Section 4.25 \cite{MSEStudent147}. It contains
+Design B with owner-approved reviewed behavior, rather than an implementation
+or team-accepted baseline. \hyperref[Section:AssignmentThreeOwnerApproval]{The owner approval record}
+defines its scope; teammate review remains Pending.
+
+The build revision file, \texttt{dsnBuildRevision.txt}, identifies the compiled source.
+The external delivery manifest records the actual build/layout/link results
+and artifact checksums. The archived Week 2 release sections remain historical
+and do not identify this branch's current submission.
+
+\subsection{Open Design Decisions}
+All unresolved values below are TBD, owner Jack Marino, decision date TBD.
+The owner selected \ArchitectureRef{ARC-005} on December 7, 2026; the remaining
+implementation decisions and team/final acceptance below are still open.
+\begin{landscape}
+\small
+\begin{tabularx}{\linewidth}{L{1.8cm}YL{2.5cm}Y}
+\caption{Assignment 3 Open Decision Ledger\label{Table:AssignmentThreeOpenDecisions}}\\
+\toprule
+\textbf{Decision} & \textbf{Unresolved choice} & \textbf{Existing dependency} & \textbf{Closure evidence}\\
+\midrule\endfirsthead
+\textbf{Decision} & \textbf{Unresolved choice} & \textbf{Existing dependency} & \textbf{Closure evidence}\\
+\midrule\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule\endlastfoot
+A3-01 & FTDI device/mode, SDK/API, framing and physical ready/time capture. Uno USB is not an adopted substitute. & PAR-01, PAR-02, PAR-03 & Controlled device/SDK contract, complete-record/qualification mapping and hardware evidence.\\
+A3-02 & Finite capacity C, offered workload and maximum record size. Reject/count/fault-stop behavior is owner-approved; implementation feasibility is unresolved. & PAR-04 & Approve memory/envelope and demonstrate the reviewed overflow behavior with observable rejected/pending accounting.\\
+A3-03 & Read cancellation/timeout, startup, write and close settlement bounds; shutdown deadline if required. & PAR-06 & Prove no new work after closure and identify all possibly blocking calls. No stop bound is currently claimed.\\
+A3-04 & Synchronization primitive, gate/publication atomicity, control-event order, worker exit acknowledgment and session epochs. & PAR-02, PAR-06 & Review race cases; choose primitives/API and a feasible independent observer.\\
+A3-05 & Partial-write representation, Written/Closed durability level, abandoned/uncertain accounting and recovery/retention policy. & PAR-13 & Approve sink/schema/failure contract; do not equate buffer acceptance with durable storage.\\
+A3-06 & New-session qualification predicates, status clock/tick schedule, stale encoding and 10 ms / 100 ms target assessment. & PAR-03, PAR-06 & Approve measurement/event definitions and recovery checks before engineering acceptance.\\
+A3-07 & Teammate identity, review date, reviewed commit, feedback and final team/package disposition. Owner selection of B and reviewed behavior is recorded separately on December 7, 2026. & Review record below & Actual named review and responses; second member remains TBD\_Partner2.\\
+\end{tabularx}
+\normalsize
+\end{landscape}
+
+\subsection{Team Design Review: Pending}
+Jack Marino directed the work. Second member: \texttt{TBD\_Partner2}; no
+teammate contribution or review is invented. Actual reviewer, reviewed commit,
+date, findings and acceptance: TBD; coordinator Jack Marino; decision date TBD.
+The AI's source/build checks are distinct from the required team discussion.
+Every team member must be able to explain the chosen responsibilities,
+concurrency, data ownership, SDK error behavior and shutdown gate.
+\small
+\begin{tabularx}{\linewidth}{L{3cm}YY}
+\caption{Assignment 3 Team Review Worksheet\label{Table:AssignmentThreeReview}}\\
+\toprule
+\textbf{Review topic} & \textbf{Question / walkthrough} & \textbf{Actual feedback, response and disposition}\\
+\midrule\endfirsthead
+\textbf{Review topic} & \textbf{Question / walkthrough} & \textbf{Actual feedback, response and disposition}\\
+\midrule\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Continued on next page}\\
+\endfoot
+\bottomrule\endlastfoot
+Participants and calls & Follow each lifeline to its register entry; check every message against a declared feature/contract. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+Sequence versus states & Walk startup, normal flow, stop during read/startup, SDK error, full FIFO and sink failure. Check no transition reaches a completed state while work/closure remains. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+Data ownership and reuse & Explain source snapshot -> queue -> writer ownership; challenge concurrent UI/status access and late SDK buffers. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+Pending data and completion & Show why closeAdmission is not producerClosed and empty is not End; explain accepted, written, rejected and uncertain counts. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+Requirements versus assumptions & Trace representative obligations; distinguish owner-approved behavior from C, clock, timing and SDK contracts still TBD. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+Responsibility completeness & Check all ten classes/interfaces, their collaborators and exclusive/borrowed lifetimes against the class diagram. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+Navigation and stakeholder meaning & Follow scenario -> story -> requirement -> design -> planned check/evidence, then story -> validation. Ask whether the operator can interpret status without coaching. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+\end{tabularx}
+\normalsize
+
+\paragraph{AI self-review findings and corrections.}
+Source review identified two important race risks: a final read being enqueued
+after Stop, and an empty queue being mistaken for completed shutdown. The
+proposed correction is a serialized admission gate plus producerClosed/End,
+resource-closure outcomes and context-exit acknowledgments. Storage failure
+also needs a separate uncertain/abandoned outcome rather than a promise to
+drain through a failed sink. Its writer closes admission before abandoning
+queue contents, preventing a racing final push from becoming unaccounted. These are proposed design corrections supported by
+the written contracts; they are not measured tests or teammate acceptance.
+Actual build/link/layout inspection belongs to the exact-revision delivery
+manifest. Engineering verification/validation and team acceptance remain Pending.
+
+\subsection{Submission Inventory and Later Comparison}
+The submission is the complete updated architecture manual and compiled PDF,
+not separate standalone drawings. Editable sources include four UML view
+types: \hyperref[Figure:AssignmentThreeUseCase]{use case},
+\hyperref[Figure:AssignmentThreeClasses]{class}, three linked sequence figures
+(\hyperref[Figure:AssignmentThreeNormal]{normal},
+\hyperref[Figure:AssignmentThreeStop]{stop},
+\hyperref[Figure:AssignmentThreeReadError]{read error}) and
+\hyperref[Figure:AssignmentThreeState]{state machine}. Each diagram has its
+own chapter-owned TikZ source, caption, stable label and explanatory text.
+The package includes \UseCaseRef{UC-07}, the ten-entry
+\hyperref[Table:AssignmentThreeClasses]{class responsibility register},
+\hyperref[Section:AssignmentThreeContracts]{contracts},
+\hyperref[Table:AssignmentThreeTrace]{design trace},
+\hyperref[Table:AssignmentThreeOpenDecisions]{decisions}, this review worksheet,
+AI provenance, build revision/inventory/hashes and exact-source ZIP.
+Owner design approval is recorded; no hardware results, OMS conformance,
+completed teammate review, final package acceptance or course submission is claimed.
+
+After the instructor introduces the later reference architecture, compare this
+preserved initial baseline with it: identify two decisions to retain and two
+to revise, each with reasons. Those four dispositions are deliberately TBD
+until that later comparison; owner Jack Marino, decision date TBD. Do not read
+the reference solution now merely to fill those fields.
