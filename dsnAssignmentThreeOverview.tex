@@ -1,7 +1,7 @@
 \section{Assignment 3: Initial FTDI Host Architecture}
 \label{Section:AssignmentThreeOverview}
-\ArchitectureID{ARC-005}: \textbf{Proposed for human review; not implemented}.
-Prepared December 5, 2026. Owner: Jack Marino; decision date: TBD.
+\ArchitectureID{ARC-005}: \textbf{Design B and reviewed behavior approved by the owner; teammate review Pending; not implemented}.
+Owner: Jack Marino; owner decision date: December 7, 2026.
 Source: Section 4.25, printed pages 103--105 of the supplied student manual
 \cite[Section 4.25]{MSEStudent147}. The instructor requested independently
 developed UML alternatives before consulting the later reference architecture.
@@ -47,12 +47,44 @@ implementation or software test is presented as implementing this architecture.
 \endfoot
 \bottomrule\endlastfoot
 A: One synchronous read/write loop & Few moving parts and simple ordering. File writes and blocking reads delay the next operation and stop dispatch. & Retained alternative; weak fit for continuous acquisition while recording.\\
-B: Two I/O workers and a finite FIFO & Reader and writer operate independently. Explicit handoff and ordering; finite capacity and shutdown coordination must be designed. & Recommended initial proposal; all following Assignment 3 views use B.\\
+B: Two I/O workers and a finite FIFO & Reader and writer operate independently. Explicit handoff and ordering; finite capacity and shutdown coordination must be designed. & Selected by Jack Marino on December 7, 2026; all following Assignment 3 views use B. Teammate review Pending.\\
 C: Event-driven asynchronous I/O pipeline & Completion events can avoid blocking one dispatcher. Requires well-defined asynchronous SDK/file APIs, cancellation and callback lifetimes. & Retained alternative; SDK capabilities are not selected, so added lifecycle complexity is not justified yet.\\
 \end{tabularx}
 \normalsize
 
-\subsection{Recommended Initial Proposal and Consequences}
+\subsection{Owner Approval and Scope}
+\label{Section:AssignmentThreeOwnerApproval}
+On December 7, 2026, Jack Marino explicitly approved Design B and the behavior
+reviewed in the walkthrough. The approved conceptual design uses two I/O
+workers, a finite FIFO and a serialized session controller. Approval includes:
+\begin{itemize}
+\item Preparing both source and recording file before acquisition starts;
+reading new samples while earlier accepted samples are recorded in FIFO order.
+\item Passing immutable sample snapshots with their original fields; keeping
+status/freshness independent of file writes and preserving invalidity.
+\item Reporting and counting a full-queue rejection, then requesting a controlled
+fault-stop; no silent overwrite. SDK read errors produce no qualified sample,
+report the fault and drain accepted records when the sink remains healthy.
+\item Closing admission on Stop, settling the reader, draining accepted records,
+closing resources and waiting for both workers to exit before completion.
+An empty queue alone does not mean shutdown is complete.
+\item Reporting storage failure, closing admission before abandoning pending
+records and accounting for uncertain/abandoned data; no successful-recording claim.
+\item Using Idle, Starting, Running, Stopping and Faulted consistently, retaining
+fault visibility during cleanup and requiring an explicit qualified new session
+after failure. An unsettled operation leaves shutdown incomplete.
+\end{itemize}
+The detailed approved behavior is defined by
+\hyperref[Section:AssignmentThreeContracts]{the handoff and shutdown contracts}
+and \hyperref[Section:AssignmentThreeProcess]{the interaction/state views}.
+This is owner approval of design intent, not implementation, engineering
+verification, teammate review or final submission acceptance. Hardware/SDK
+choices, exact synchronization mechanisms, numeric capacity/workload and
+settlement bounds remain TBD with owner Jack Marino and decision date TBD.
+The 10 ms publication and 100 ms stale-data targets remain testing targets;
+OMS remains Proposed. Required teammate review remains Pending.
+
+\subsection{Selected Initial Design and Consequences}
 Use two I/O workers with a bounded FIFO of immutable sample snapshots and a
 serialized session controller. The controller handles commands/status without
 performing blocking SDK/file calls in its control context. Startup preparation,
@@ -62,12 +94,13 @@ The reader may progress while the writer handles earlier records, within the
 approved envelope. A finite buffer cannot guarantee zero loss or a sustained
 rate; capacity, workload, timeouts and scheduling budgets remain TBD.
 
-For this draft, a full queue rejects the newly offered record, counts the
+Under the owner-approved behavior, a full queue rejects the newly offered record, counts the
 rejection, reports discontinuity and requests fault shutdown; it does not
 silently overwrite older accepted records. A read error reports the SDK code,
-closes admission and drains previously accepted records. These are proposed
-overflow/error policies for review under the existing parameter decisions,
-not approved requirements or guarantees. A file write failure prohibits a
+closes admission and drains previously accepted records. These overflow/error behaviors are owner-approved design intent under
+\hyperref[Section:AssignmentThreeOwnerApproval]{the recorded approval}; numeric allocations and
+engineering feasibility remain open. They do not change requirement statements
+or establish measured guarantees. A file write failure prohibits a
 successful-recording claim and invokes explicit abandonment/accounting.
 \hyperref[Section:AssignmentThreeContracts]{The handoff and shutdown contracts}
 are authoritative for the details. Reconsider B if measurements cannot meet

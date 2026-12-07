@@ -7,8 +7,9 @@ an external role. Asynchronous control arrows dispatch worker commands/events;
 solid calls within a worker represent its synchronous I/O. Dashed replies are
 results. The par frame contains independently repeated reader and writer work,
 not a lockstep sample-by-sample schedule. No arrow length establishes timing.
-All operation names and results are proposed contracts; no SDK functions are
-invented or treated as selected implementations.
+The reviewed behavior has \hyperref[Section:AssignmentThreeOwnerApproval]{owner approval}.
+Operation names/results remain abstract design contracts; no SDK functions are
+invented or treated as selected implementations. Teammate review remains Pending.
 \begin{landscape}
 \begin{figure}[p]
 \centering
@@ -59,7 +60,7 @@ precedence over the healthy-sink drain path.
 \end{landscape}
 
 \subsection{Session State Machine}
-The states are a proposed minimal set chosen for different externally meaningful
+The states are the owner-approved conceptual set chosen for different externally meaningful
 resource/admission conditions, not copied from a later architecture. Idle is
 quiescent without fault; Starting has unfinished preparation and closed
 admission; Running permits qualified publication; Stopping has closed admission

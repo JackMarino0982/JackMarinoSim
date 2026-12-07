@@ -1,9 +1,11 @@
 \section{Assignment 3 Technical Review Package}
 \label{Section:AssignmentThreeReview}
-Prepared December 5, 2026. Branch: \texttt{week3-uml-architecture}, based on
-Week 2 commit \texttt{7c825a75fdc9}. Document version: 0.7 (Assignment 3).
-This package addresses Section 4.25 \cite{MSEStudent147}. It contains an
-initial proposal rather than an implementation or team-accepted baseline.
+Updated December 7, 2026. Branch: \texttt{week3-uml-architecture}, based on
+Week 2 commit \texttt{7c825a75fdc9}. Document version: 0.8 (Assignment 3).
+This package addresses Section 4.25 \cite{MSEStudent147}. It contains
+Design B with owner-approved reviewed behavior, rather than an implementation
+or team-accepted baseline. \hyperref[Section:AssignmentThreeOwnerApproval]{The owner approval record}
+defines its scope; teammate review remains Pending.
 The exact compiled source revision is retained in \texttt{dsnBuildRevision.txt};
 the external delivery manifest records the actual build/layout/link results
 and artifact checksums. The archived Week 2 release sections remain historical
@@ -11,7 +13,8 @@ and do not identify this branch's current submission.
 
 \subsection{Open Design Decisions}
 All unresolved values below are TBD, owner Jack Marino, decision date TBD.
-The recommendation in \ArchitectureRef{ARC-005} is not final human approval.
+The owner selected \ArchitectureRef{ARC-005} on December 7, 2026; the remaining
+implementation decisions and team/final acceptance below are still open.
 \begin{landscape}
 \small
 \begin{tabularx}{\linewidth}{L{1.8cm}YL{2.5cm}Y}
@@ -26,12 +29,12 @@ The recommendation in \ArchitectureRef{ARC-005} is not final human approval.
 \endfoot
 \bottomrule\endlastfoot
 A3-01 & FTDI device/mode, SDK/API, framing and physical ready/time capture. Uno USB is not an adopted substitute. & PAR-01, PAR-02, PAR-03 & Controlled device/SDK contract, complete-record/qualification mapping and hardware evidence.\\
-A3-02 & Finite capacity C, offered workload, maximum record size and full-queue fault-stop policy. & PAR-04 & Approve memory/envelope and overflow semantics; show observable rejected/pending accounting.\\
+A3-02 & Finite capacity C, offered workload and maximum record size. Reject/count/fault-stop behavior is owner-approved; implementation feasibility is unresolved. & PAR-04 & Approve memory/envelope and demonstrate the reviewed overflow behavior with observable rejected/pending accounting.\\
 A3-03 & Read cancellation/timeout, startup, write and close settlement bounds; shutdown deadline if required. & PAR-06 & Prove no new work after closure and identify all possibly blocking calls. No stop bound is currently claimed.\\
 A3-04 & Synchronization primitive, gate/publication atomicity, control-event order, worker exit acknowledgment and session epochs. & PAR-02, PAR-06 & Review race cases; choose primitives/API and a feasible independent observer.\\
 A3-05 & Partial-write representation, Written/Closed durability level, abandoned/uncertain accounting and recovery/retention policy. & PAR-13 & Approve sink/schema/failure contract; do not equate buffer acceptance with durable storage.\\
 A3-06 & New-session qualification predicates, status clock/tick schedule, stale encoding and 10 ms / 100 ms target assessment. & PAR-03, PAR-06 & Approve measurement/event definitions and recovery checks before engineering acceptance.\\
-A3-07 & Recommended architecture and policies, teammate identity, review date, reviewed commit, feedback and final human disposition. & Review record below & Actual named review and responses; second member remains TBD\_Partner2.\\
+A3-07 & Teammate identity, review date, reviewed commit, feedback and final team/package disposition. Owner selection of B and reviewed behavior is recorded separately on December 7, 2026. & Review record below & Actual named review and responses; second member remains TBD\_Partner2.\\
 \end{tabularx}
 \normalsize
 \end{landscape}
@@ -59,7 +62,7 @@ Participants and calls & Follow each lifeline to its register entry; check every
 Sequence versus states & Walk startup, normal flow, stop during read/startup, SDK error, full FIFO and sink failure. Check no transition reaches a completed state while work/closure remains. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
 Data ownership and reuse & Explain source snapshot -> queue -> writer ownership; challenge concurrent UI/status access and late SDK buffers. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
 Pending data and completion & Show why closeAdmission is not producerClosed and empty is not End; explain accepted, written, rejected and uncertain counts. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
-Requirements versus assumptions & Trace representative obligations; identify proposed policies, C, clock, timing and SDK contracts still TBD. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
+Requirements versus assumptions & Trace representative obligations; distinguish owner-approved behavior from C, clock, timing and SDK contracts still TBD. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
 Responsibility completeness & Check all ten classes/interfaces, their collaborators and exclusive/borrowed lifetimes against the class diagram. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
 Navigation and stakeholder meaning & Follow scenario -> story -> requirement -> design -> planned check/evidence, then story -> validation. Ask whether the operator can interpret status without coaching. & TBD; human review Pending. Jack Marino coordinates; decision date TBD.\\
 \end{tabularx}
@@ -93,7 +96,8 @@ The package includes \UseCaseRef{UC-07}, the ten-entry
 \hyperref[Table:AssignmentThreeTrace]{design trace},
 \hyperref[Table:AssignmentThreeOpenDecisions]{decisions}, this review worksheet,
 AI provenance, build revision/inventory/hashes and exact-source ZIP.
-No hardware results, OMS conformance, human approval or course submission is claimed.
+Owner design approval is recorded; no hardware results, OMS conformance,
+completed teammate review, final package acceptance or course submission is claimed.
 
 After the instructor introduces the later reference architecture, compare this
 preserved initial baseline with it: identify two decisions to retain and two

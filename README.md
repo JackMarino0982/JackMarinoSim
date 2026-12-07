@@ -15,7 +15,7 @@ content is included in the corresponding chapters:
 
 | Content | Source |
 | --- | --- |
-| Alternatives and proposed decision ARC-005 | [Architecture overview](dsnAssignmentThreeOverview.tex) |
+| Alternatives and owner-approved Design B (ARC-005) | [Architecture overview](dsnAssignmentThreeOverview.tex) |
 | Use-case diagram and UC-07 table | [Use cases](dsnAssignmentThreeUseCases.tex) |
 | Class diagram, ten responsibility entries and contracts | [Logical view](dsnAssignmentThreeLogical.tex) |
 | Normal, shutdown and SDK-error sequences; state machine | [Process view](dsnAssignmentThreeProcess.tex) |
@@ -35,8 +35,11 @@ document navigation checks use `python dsnCheckArchitecture.py`.
 
 ## Status
 
-Assignment 3 architecture and policies are **Proposed**. Teammate design review,
-engineering verification/validation and final human acceptance are **Pending**.
+Jack Marino approved **Design B and the reviewed conceptual behavior on December 7, 2026**,
+including concurrent reading/recording, status, queue overflow, errors and orderly
+shutdown. The [approval record](dsnAssignmentThreeOverview.tex) defines the scope.
+Teammate design review, engineering verification/validation and final package
+acceptance remain **Pending**; the new worker design is not implemented.
 `TBD_Partner2` is an unassigned placeholder. Hardware/SDK decisions, numeric
 limits and decision dates remain TBD, owned by Jack Marino. OMS remains Proposed.
 No later reference-architecture chapters were consulted for this initial design.

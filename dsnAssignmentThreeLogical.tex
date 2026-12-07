@@ -1,8 +1,9 @@
 \section{Assignment 3: Initial Class Model}
 \label{Section:AssignmentThreeLogical}
 The following classes and interfaces refine the logical responsibilities under
-\ArchitectureRef{ARC-005}. This is a proposed design, not a claim that the
-simulator is organized this way. The diagram shows a prepared session with one
+\ArchitectureRef{ARC-005}. Design B and its reviewed behavior have
+\hyperref[Section:AssignmentThreeOwnerApproval]{owner approval}; the simulator is not yet
+organized this way. Teammate review remains Pending. The diagram shows a prepared session with one
 source, sink, queue, reader, writer and status object; idle resource handles
 may be closed. Multiplicity is not a claim that several sessions are supported.
 Class-name links go to individual canonical responsibility entries below.
@@ -13,7 +14,7 @@ not merely a stored reference. The queue capacity symbol C is not a numeric allo
 \begin{figure}[p]
 \centering
 \resizebox{.94\linewidth}{!}{\input{TikZ/dsnAssignmentThreeLogical/dsnFTDIClasses.tex}}
-\caption{UML class diagram: proposed acquisition, FIFO handoff, recording and session-control responsibilities.}
+\caption{UML class diagram: acquisition, FIFO handoff, recording and session-control responsibilities for Design B.}
 \label{Figure:AssignmentThreeClasses}
 \end{figure}
 \end{landscape}
@@ -47,9 +48,10 @@ not merely a stored reference. The queue capacity symbol C is not a numeric allo
 \noindent\textbf{Register navigation:} \hyperref[Figure:AssignmentThreeClasses]{Class diagram}; \hyperref[Table:AssignmentThreeTrace]{design trace}; \hyperref[Section:AssignmentThreeContracts]{contracts}.
 \subsection{Interface, Handoff and Shutdown Contracts}
 \label{Section:AssignmentThreeContracts}
-These proposed contracts are design decisions under \ArchitectureRef{ARC-005},
-not rewritten requirements. They refine \hyperref[Table:SoftwareConnections]{the
+The reviewed behavior in these contracts has owner approval under \ArchitectureRef{ARC-005}.
+These contracts refine \hyperref[Table:SoftwareConnections]{the
 earlier conceptual connections}; unresolved numeric/SDK policies remain open.
+They do not rewrite requirement obligations.
 \begin{enumerate}
 \item \textbf{Preparation and control.} \ClassRef{AcquisitionSession} serializes
 start, readiness, stop and fault events. Each worker posts fault events before
@@ -73,7 +75,7 @@ publication. Explicitly unqualified records retain that validity; only a valid p
 a record is either admitted before gate closure or rejected after it. Publication
 time is not disk-write time or physical ADC event time. Capacity C is finite,
 positive and must be approved before use. Each rejected offer is accounted;
-the full-queue policy proposes fault-stop rather than silent overwrite.
+the owner-approved full-queue behavior requests fault-stop rather than silent overwrite.
 \item \textbf{Ownership and concurrent access.} The source produces a caller-owned
 snapshot; successful handoff transfers/copies it into queue-owned value storage;
 pop transfers that value to \ClassRef{RecordingWorker}. A synchronous write
