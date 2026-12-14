@@ -2,6 +2,28 @@
 
 Jack Marino's SPE 800 architecture manual and hardware-free simulator.
 
+## Assignment 4: Hardware Power Budgets
+
+Current work is on `week4-hardware-power-budgets`, based on Assignment 3 commit
+`d1765dd43e93`. The new [Hardware Power Budgets chapter](dsnHardwarePowerBudgets.tex)
+addresses Exercise 8.3 (manual v1.52): separate pin/load configurations,
+datasheet limits and test conditions, fan-out/noise margins, GPIO/rail LEDs,
+USB power states, whole-board current, voltage drop and review recommendations.
+
+The worked estimate is **71.683 mA plus an unknown module-current increment**.
+It conditionally fits a confirmed 100 mA total allocation; it is not a guaranteed
+hardware pass. Actual module/host configuration, LED identity, supply path and
+measurements remain TBD. The always-powered load fails the cited suspend limits.
+Jack Marino completed the plain-English walkthrough review on December 13,
+2026. The [owner review record](dsnHardwarePowerBudgets.tex) covers understanding
+of the analysis, assumptions and limits. Hardware validation, independent hand
+recalculation and teammate review remain Pending; OMS remains Proposed.
+
+Reproduce the numbers with `python dsnPowerBudget.py --check`. This checks
+arithmetic and generated chapter values, not hardware. The complete-manual build
+retains the PDF and source inventory in the branch's `dsnArchitecture` artifact.
+Assignment 3's owner approval and Pending teammate review are preserved below.
+
 The Assignment 3 work is on `week3-uml-architecture`, based on the preserved
 `week2` requirements baseline. It proposes a host application that acquires
 through an FTDI SDK, records data while acquisition continues, reports status,
