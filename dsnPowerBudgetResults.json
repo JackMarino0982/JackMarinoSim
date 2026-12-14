@@ -1,5 +1,5 @@
 {
-  "status": "Conditional calculation; hardware measurements and human validation Pending",
+  "status": "Conditional calculation; owner walkthrough reviewed 2026-12-13; hardware validation and teammate review Pending",
   "assumptions": {
     "rail_max_V": "5.25",
     "LED_Vf_min_V": "1.8 (assumed; identity TBD)",

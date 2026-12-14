@@ -14,7 +14,10 @@ The worked estimate is **71.683 mA plus an unknown module-current increment**.
 It conditionally fits a confirmed 100 mA total allocation; it is not a guaranteed
 hardware pass. Actual module/host configuration, LED identity, supply path and
 measurements remain TBD. The always-powered load fails the cited suspend limits.
-Human validation and teammate review remain Pending; OMS remains Proposed.
+Jack Marino completed the plain-English walkthrough review on December 13,
+2026. The [owner review record](dsnHardwarePowerBudgets.tex) covers understanding
+of the analysis, assumptions and limits. Hardware validation, independent hand
+recalculation and teammate review remain Pending; OMS remains Proposed.
 
 Reproduce the numbers with `python dsnPowerBudget.py --check`. This checks
 arithmetic and generated chapter values, not hardware. The complete-manual build

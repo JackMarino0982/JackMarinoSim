@@ -12,7 +12,7 @@ def calculate():
     base = D('15')+D('2.5')+D('34')+pot+4*led+D('5')
     def floor(x): return int(x.to_integral_value(rounding=ROUND_FLOOR))
     result = {
-      'status':'Conditional calculation; hardware measurements and human validation Pending',
+      'status':'Conditional calculation; owner walkthrough reviewed 2026-12-13; hardware validation and teammate review Pending',
       'assumptions': {'rail_max_V':'5.25','LED_Vf_min_V':'1.8 (assumed; identity TBD)',
         'LED_resistor_ohm':'1000 +/-5% (assumed)','pot_ohm':'10000 +/-20% (assumed)',
         'module_mA':'15 typical plus unknown increment Delta_module',
@@ -57,7 +57,8 @@ if __name__ == '__main__':
         for name,text in outputs.items():
             assert (ROOT/name).read_text(encoding='utf-8')==text, name+' is stale'
         chapter=(ROOT/'dsnHardwarePowerBudgets.tex').read_text(encoding='utf-8')
-        assert 'Human validation: Pending' in chapter
+        assert 'Hardware validation: Pending' in chapter
+        assert 'Owner walkthrough review: Completed December 13, 2026' in chapter
         assert all('Section:HW'+s in chapter for s in ['Connections','Limits','Fanout','LEDs','Board','Conclusion'])
         print('PASS: power-budget arithmetic and generated chapter values agree; physical validation Pending.')
     else:

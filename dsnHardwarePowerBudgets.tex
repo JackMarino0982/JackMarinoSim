@@ -5,12 +5,26 @@
 \label{Section:HWPowerScope}
 Prepared December 13, 2026 for Exercise 8.3, student manual
 v1.52.37662, printed pages 165--166 \cite{MSEStudent152}.
-Owner: Jack Marino. \textbf{Human validation: Pending.}
+Owner: Jack Marino. \textbf{Owner walkthrough review: Completed December 13, 2026.}
+\textbf{Hardware validation: Pending.}
 Teammate review remains Pending; \texttt{TBD\_Partner2} is a placeholder.
 This chapter adds an electrical analysis to the approved project boundary in
 \ChapterRef{SystemContext}; it does not change the 12 main requirements,
 approve a circuit or implement Live Hardware. Assignment 3's Design B approval
 is preserved under \ArchitectureRef{ARC-005}; OMS remains Proposed.
+
+\paragraph{Owner review record.}
+\label{Section:HWOwnerReview}
+On December 13, 2026, Jack Marino reviewed the complete plain-English
+walkthrough of the analysis at source revision \texttt{be4c5aa8143c} and
+confirmed that it made sense. The review covered the separate pin/load tests,
+fan-out and noise margins, reverse data paths, LED loading, the conditional
+USB budget, supply voltage, startup/suspend and additional-LED limits.
+This records his understanding of the explanation and its assumptions; it
+does not turn assumed values into measured specifications or establish a
+guaranteed electrical pass. Independent hand recalculation has not been
+observed. Hardware validation and teammate review remain Pending; all owned
+TBDs and Proposed OMS are retained.
 
 \paragraph{Plain-language answer.}
 The worked configured-operation estimate is \HWBaseCurrent~mA, including
@@ -325,8 +339,9 @@ Run the following command:
 \begin{quote}\ttfamily python dsnPowerBudget.py --check\end{quote}
 The standard-library Decimal
 calculation owns the JSON results and generated TeX numbers. It checks
-arithmetic, not component identification or electrical operation. Jack's
-validation checklist remains Pending:
+arithmetic, not component identification or electrical operation. The owner
+walkthrough review above is complete. The following hardware checks and
+unobserved validation activities remain Pending:
 \begin{enumerate}
 \item Match FTDI/module and IC markings; verify jumper orientation and the
 module schematic/BOM, LED identity, resistor/pot tolerances and all pin directions.
@@ -334,8 +349,9 @@ Attach the correct LED data sheet once identified; revise the 1.8 V assumption.
 \item Retain the FTDI EEPROM readback and USB configuration descriptor, drive
 setting, power mode, host or hub grant and actual operating state. Reconcile
 the threshold-table discrepancy.
-\item Explain high versus low fan-out, the 15 mA typical-only limitation and why
-USB power is not GPIO drive current. Recalculate one case independently.
+\item The owner has reviewed the explanation of high versus low fan-out,
+the 15 mA typical-only limitation and USB power versus GPIO drive current.
+An independently performed numerical recalculation remains Pending.
 \item Measure assembled-module and full-board startup/run/suspend current,
 worst pin voltage, switching edges and power-off backfeed; replace estimates
 with bounded evidence across the intended workload/temperature.
