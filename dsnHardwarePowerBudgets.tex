@@ -1,0 +1,342 @@
+\chapter{Hardware Power Budgets}
+\ChapterLabel{HardwarePowerBudgets}
+\input{dsnPowerBudgetValues.tex}
+\section{Assignment 4 Scope and Result}
+\label{Section:HWPowerScope}
+Prepared December 13, 2026 for Exercise 8.3, student manual
+v1.52.37662, printed pages 165--166 \cite{MSEStudent152}.
+Owner: Jack Marino. \textbf{Human validation: Pending.}
+Teammate review remains Pending; \texttt{TBD\_Partner2} is a placeholder.
+This chapter adds an electrical analysis to the approved project boundary in
+\ChapterRef{SystemContext}; it does not change the 12 main requirements,
+approve a circuit or implement Live Hardware. Assignment 3's Design B approval
+is preserved under \ArchitectureRef{ARC-005}; OMS remains Proposed.
+
+\paragraph{Plain-language answer.}
+The worked configured-operation estimate is \HWBaseCurrent~mA, including
+four debugging LEDs and a provisional allowance for other loads. A confirmed
+100 mA total USB allocation would leave \HWRemaining~mA before a design reserve.
+This suggests that the small circuit is plausible, but does not prove it will
+work on this kit. Module current is typical-only, the actual USB descriptor/host
+grant and supply-path ratings are unknown, and LS logic needs at least 4.75 V
+at its pins. The always-powered circuit cannot be accepted for USB suspend.
+Signal-pin loading is a separate limit from USB supply current.
+
+\section{Sources, Conditions and Assumptions}
+\label{Section:HWPowerSources}
+Values below are transcribed from manufacturer-authored documents. FTDI's
+direct PDF endpoints returned HTTP 403 during this review; the FT245R v2.15
+manufacturer PDF was read through a distributor copy, and the UM245R v1.05
+manufacturer text/tables through an indexed distributor copy. These are not
+different component designs. UM245R Figure 8.1 could not be visually verified;
+its detailed BOM, any fitted indicator and supply-path component ratings remain
+TBD rather than inferred from a picture of a generic kit. TI's PDFs and the
+two exercise pages were visually checked. No supplied LED manufacturer or
+part number has been established, so no unrelated LED datasheet is substituted.
+All unresolved values and decisions in this chapter have owner Jack Marino
+and decision date TBD.
+
+\small
+\begin{tabularx}{\linewidth}{L{3cm}Y}
+\caption{Assignment 4 Source and Test-Condition Register\label{Table:HWPowerSources}}\\
+\toprule Source & Locations used and interpretation\\\midrule\endfirsthead
+\toprule Source & Locations used and interpretation\\\midrule\endhead
+\bottomrule\endlastfoot
+FT245R, FT\_000052 v2.15 \cite{HWFT245R} & Section 5.2, printed p.15, Tables 5.2/5.3: normal/suspend supply and 5.0 V standard-drive I/O; p.16 Table 5.7 high drive; p.17 input pull-up note. Ambient $-40$ to $+85\,^{\circ}$C. Section 6, pp.19--22: USB power configurations. Its table captions contain UART/CBUS wording despite the FT245R title; do not substitute an FT232 data sheet.\\
+UM245R, FT\_000202 v1.05 \cite{HWUM245R} & Sections 4.1--4.3, pp.9--11: module pins and jumpers; Section 6.2, pp.15--17, Tables 6.2/6.3/6.6: IC-level limits; Section 7, pp.19--23: power configurations; Section 8 p.24 Figure 8.1: detailed visual check Pending; Section 9 p.25 Table 9.1: default 100 mA request, high-current I/O disabled. Defaults are not a readback of Jack's module.\\
+ADC0804LCN, SNOSBI1C, Rev C June 2015 \cite{HWADC0804} & Section 5 p.3 pin table; Section 6.3 p.4 supply range; Section 6.7 p.6 electrical table, continued from Section 6.6/6.7 p.5; Section 10 p.48 supply advice. Digital limits at 5 V over rated temperature unless noted. Supply current row specifically uses $25\,^{\circ}$C, 640 kHz, VREF/2 open and CS high. Do not generalize that row to an unconditional active-conversion maximum.\\
+SN74LS193N, SDLS074, revised March 1988 \cite{HWLS193} & Pin/function diagrams pp.3--4; p.8 recommended conditions and electrical/switching tables, SN74LS193 column. N is the PDIP package. $0$--$70\,^{\circ}$C, VCC 4.75--5.25 V. Supply test: VCC maximum, outputs open, clear/load grounded, other inputs 4.5 V.\\
+Exercise and discrete assumptions & Four separate 1 k$\Omega$ LED resistors, assumed $\pm5\%$; assumed LED $V_{F,min}=1.8$ V; 10 k$\Omega$ potentiometer, assumed $\pm20\%$. Use 5.25 V maximum rail. These are calculation assumptions, not measured kit tolerances. Proposed reserve: 20\% of available current.\\
+\end{tabularx}
+\normalsize
+
+\section{Connections and Pin Loads (a)}
+\label{Section:HWConnections}
+These are \emph{separate, power-off-rewired test configurations}. First verify
+the module marking/pin-1 orientation. UM245R pin numbers are not FT245RL chip
+pin numbers. For the worked 5 V interface select J1 2--3 (VIO=VCC), J2 1--2
+(bus power); confirm physically before powering. Common ground joins UM245R
+7/24, ADC0804 8/10 and counter 8. ADC supply is pin 20; counter supply is pin 16.
+Use local bypassing and verify voltages at the ICs. The Uno is not needed and
+is not included in this budget; adding its USB/power path requires a new budget.
+
+\small
+\begin{tabularx}{\linewidth}{L{2.6cm}L{3cm}Y}
+\caption{Data-Bus Driver/Receiver Map\label{Table:HWDataPins}}\\
+\toprule Test/net & Driver $\rightarrow$ receiver & Direction, level and load\\\midrule\endfirsthead
+\toprule Test/net & Driver $\rightarrow$ receiver & Direction, level and load\\\midrule\endhead
+\bottomrule\endlastfoot
+ADC acquisition DB0--DB7 & ADC pins 18,17,16,15,14,13,12,11 $\rightarrow$ UM245R pins 1,5,3,10,2,8,9,6 & One receiver per bit; active-high binary data. ADC at 5 V, VIO at 5 V. FTDI asynchronous bit-bang direction mask 0x00, all eight data pins inputs. ADC CS pin 1 and RD pin 2 low enable the read bus.\\
+Separate counter read QA--QD & Counter pins 3,2,6,7 $\rightarrow$ UM245R DB0--DB3, pins 1,5,3,10 & Disconnect ADC data bus first. Four binary outputs, no tri-state enable; all corresponding FTDI pins inputs. Do not join counter and ADC outputs.\\
+Shared control test & UM245R DB0 pin 1 $\rightarrow$ ADC WR pin 3 and counter UP pin 5 & Mask 0x01 makes only DB0 an output. Disconnect all ADC/counter outputs from that pin; simplest test disconnects both data buses. ADC WR active low, conversion begins after release high with CS low; counter UP counts rising edges while DOWN high. This is a loading test, not a synchronized acquisition protocol.\\
+\end{tabularx}
+\normalsize
+
+\small
+\begin{tabularx}{\linewidth}{L{3cm}Y}
+\caption{Fixed, Analog, Clock and Unused Connections\label{Table:HWOtherPins}}\\
+\toprule Driver/net & Receivers, active level and treatment\\\midrule\endfirsthead
+\toprule Driver/net & Receivers, active level and treatment\\\midrule\endhead
+\bottomrule\endlastfoot
+Rail and ground & USB/module VCC 15/21 powers ADC 20, counter 16, pot upper end, four rail LED/resistor branches and required pull-ups; USB pin 14 is the upstream bus rail. J2 selects bus power; identify FB1/jumper/connector ratings from actual module. Shield 13 is not a substitute for signal ground.\\
+Potentiometer & Wiper drives ADC VIN(+) 6; lower end and VIN(-) 7 to ground. Analog, not a logic load. VREF/2 9 open for supply-referenced operation; no extra ladder current is added because the ADC ICC row includes it.\\
+ADC clock and controls & RC clock uses CLK IN 4 and CLK R 19, values/tolerance/frequency TBD and included in other-load allowance. CS 1 low; RD 2 low for this static read test. In shared-control mode WR 3 has the single FTDI driver; INTR 5 is unconnected, not tied to the same driven WR net. Acquisition-mode WR startup/ready control needs a separate source/interface; INTR status also needs separate input access if used.\\
+Counter fixed inputs & DOWN 4 high, LOAD 11 high (inactive); CLR 14 high briefly resets then low permits counting; parallel A/B/C/D at 15/1/10/9 tied low. Use a defined reset arrangement, not floating inputs. UP 5 is the test clock. QA--QD and carry 12/borrow 13 are unconnected in the shared-control test.\\
+Unused module pins & FIFO RD 12, WR 18, TXE 22, RXF 23, reset 20 and power-control 11 retain mode-appropriate treatment from the module/SDK documentation; they are not assumed free general GPIO. PU1/PU2 16/17 unused in the bus-powered example; 3V3 pin 19 not used as a 5 V rail. No external drive into module status outputs. Any additional pull-up/LED is counted explicitly before wiring.\\
+\end{tabularx}
+\normalsize
+An all-input eight-bit acquisition byte leaves \emph{zero} data pins for an
+output control. Switching a connected enabled ADC data bit to output creates
+contention. Choose separate control hardware or a separately reviewed reduced
+bus/latched design; do not silently change the approved eight-bit interface.
+
+\section{Electrical Limits (b)}
+\label{Section:HWLimits}
+Positive current is a magnitude below; source-current signs in TI tables are
+negative. Output test currents specify where a voltage is guaranteed, not a
+general maximum current rating. Absolute-maximum/short-circuit values are
+stress/fault limits and are not operating budgets.
+
+\small
+\begin{tabularx}{\linewidth}{L{2.6cm}YYY}
+\caption{Logic-Level and Current Limits\label{Table:HWLimits}}\\
+\toprule Device/condition & Input limits & Output limits & Supply/loading notes\\\midrule\endfirsthead
+\toprule Device/condition & Input limits & Output limits & Supply/loading notes\\\midrule\endhead
+\bottomrule\endlastfoot
+FT245R 5 V standard, Table 5.3 & Switching threshold min/typ/max 1.0/1.2/1.5 V; hysteresis 20/25/30 mV. Separate VIH/VIL and bounded IIH/IIL not given. Internal pull-up 200 k$\Omega$ nominal, tolerance absent. & VOH min/typ/max 3.2/4.1/4.9 V at 2 mA source; VOL 0.3/0.4/0.6 V at 2 mA sink. & ICC 15 mA typical, no maximum; suspend 50/70/100 $\mu$A. Actual EEPROM drive setting TBD; default standard.\\
+FT245R 5 V high drive, Table 5.7 & Same published threshold/hysteresis entries. Module Table 6.6 instead lists threshold 1.3/1.6/1.9 V and hysteresis 50/55/60 mV; preserve this discrepancy. & Same VOH/VOL bounds at 6 mA source and sink. & Optional comparison only; do not assume high drive enabled. Full-temperature/module discrepancy closure remains TBD.\\
+ADC WR, CS, RD; p.6 & VIH min 2.0 V (VCC=5.25 V); VIL max 0.8 V (VCC=4.75 V). IIH max 1 $\mu$A at input 5 V; $|$IIL$|$ max 1 $\mu$A at 0 V. Typical magnitude 0.005 $\mu$A. & DB outputs: VOH min 2.4 V at 360 $\mu$A source, or 4.5 V at 10 $\mu$A; VOL max 0.4 V at 1.6 mA. INTR sink test 1.0 mA. VCC=4.75 V. & ADC0804LCN ICC 1.9 typical, 2.5 mA max under the specific p.6 test, includes ladder. Control capacitance 5 typical/7.5 pF max. CLK IN has different Schmitt thresholds and is not the WR load.\\
+SN74LS193, p.8 & VIH min 2.0 V, VIL max 0.8 V; IIH max 20 $\mu$A at 2.7 V; IIL $-0.4$ mA at 0.4 V, VCC maximum. Input current at 7 V max 0.1 mA. & VOH min 2.7 V at 0.4 mA source; VOL max 0.4 V at 4 mA or 0.5 V at 8 mA, VCC minimum. & ICC 19 typical/34 mA max, p.8 Note 2 conditions. No separate IIH/IIL rows for UP/DOWN, LOAD, CLR or A--D; use the common LS limits, not a different family's loading.\\
+\end{tabularx}
+\normalsize
+The module and IC threshold tables disagree. Do not report switching-threshold
+numbers as explicit VIH/VIL ratings. For a provisional reverse-path screen use
+the broader module range and an extra 0.06 V hysteresis allowance: high above
+1.96 V, low below 1.24 V. This deliberately conservative model is not a new
+manufacturer guarantee. The FTDI output tables are specified at VIO=5.0 V;
+operation across actual cable/rail/temperature extremes needs confirmation.
+
+\section{Per-Net Currents, Fan-Out and Noise Margins (c)}
+\label{Section:HWFanout}
+Using the published input-current test values, one UP input plus one ADC WR
+input requires 0.020+0.001=0.021 mA high and 0.400+0.001=0.401 mA low.
+These fit the standard 2 mA output test-current envelope. The associated
+control noise margins are
+\[
+ NM_H=3.2-2.0=1.2\ \mathrm{V},\qquad
+ NM_L=0.8-0.6=0.2\ \mathrm{V}.
+\]
+Do not replace VOL maximum by the typical 0.4 V to claim a larger low margin.
+The static fan-out calculation is
+\[
+ N=\min\left(\left\lfloor{I_{source}-I_{WR,H}\over I_{UP,H}}\right\rfloor,
+ \left\lfloor{I_{sink}-I_{WR,L}\over |I_{UP,L}|}\right\rfloor\right).
+\]
+\small
+\begin{tabularx}{\linewidth}{L{3.8cm}YYY}
+\caption{Calculated Static Fan-Out (Conditional Model)\label{Table:HWFanout}}\\
+\toprule Case & High-state bound & Low-state bound & Restrictive result\\\midrule
+Standard, UP only & $\lfloor2/0.020\rfloor=100$ & $\lfloor2/0.400\rfloor=5$ & 5 UP inputs\\
+Standard, plus one WR & $\lfloor1.999/0.020\rfloor=99$ & $\lfloor1.999/0.400\rfloor=4$ & 4 UP inputs plus WR\\
+High drive, UP only & 300 & 15 & 15 UP inputs\\
+High drive, plus one WR & 299 & 14 & 14 UP inputs plus WR\\\bottomrule
+\end{tabularx}
+\normalsize
+\paragraph{Guarantee boundary.}
+These are test-point arithmetic limits, not certified physical fan-out. In
+particular LS IIL is tested at 0.4 V, while the FTDI guarantees only 0.6 V at
+its listed sink test current; IIH is tested at 2.7 V and ADC leakage at 0/5 V.
+Additional transfer-current information or measurements are needed to bound
+every load at the actual output voltages. \textbf{Conditional current model:
+Pass; unconditional operating guarantee: Insufficient evidence.}
+Do not wire the maximum fan-out as a timing recommendation. Measure total input
+plus breadboard/wire capacitance, rise/fall times, ringing, ground shift and
+clock pulse width/setup/hold. Counter p.8 uses 15 pF/2 k$\Omega$ switching tests;
+ADC WR needs at least 100 ns low with CS low, and its control-input capacitance
+is at most 7.5 pF under the cited condition. USB byte update rate does not prove
+edge quality or synchronized ADC/counter behavior.
+
+\subsection{Reverse Data Paths}
+ADC-to-FTDI nominal low-state pull-up load is at most about
+$5.25/200\,000=26.25\,\mu$A per input using the nominal resistor, well below
+the ADC's 1.6 mA sink test. Counter-to-FTDI similarly fits the 4 mA test model.
+Using the conservative threshold screen above, ADC margins are
+$2.4-1.96=0.44$ V high and $1.24-0.4=0.84$ V low; counter margins are
+$2.7-1.96=0.74$ V high and $1.24-0.5=0.74$ V low using its 8 mA VOL bound.
+The internal pull-up helps a high output, but its tolerance and separate FTDI
+input leakage bounds are absent. Therefore both reverse paths are
+\textbf{provisionally compatible statically; guaranteed load/threshold and
+dynamic compatibility: Insufficient evidence}. Check the actual VIO selection,
+source output test conditions, input current, settling and sample coherence;
+the forward control-net calculation proves none of these by itself.
+
+\section{Debugging LEDs (d)}
+\label{Section:HWLEDs}
+For an unidentified LED the assumed 1.8 V minimum is not a specification.
+With an assumed $\pm5\%$ 1 k$\Omega$ resistor, $R_{min}=950\,\Omega$:
+\[
+ I_{LED,max,model}={5.25-1.8\over950}=\HWLedCurrent\ \mathrm{mA},
+ \qquad I_{4LED}=\HWFourLeds\ \mathrm{mA}.
+\]
+Resistor dissipation for this model is about 12.53 mW per branch; confirm
+the actual resistor rating and LED allowable current. A shorted/zero-drop LED
+would raise a branch to 5.526 mA and is not covered by the 1.8 V assumption.
+
+For the GPIO experiment move \emph{one of the four} indicators, retaining only
+three across the rail; do not count five. Active-high wiring is output--resistor--
+LED--ground. Active-low wiring is rail--resistor--LED--output. Worst-case branch
+screening uses Voutput up to the rail for sourcing and down to zero for sinking.
+\small
+\begin{tabularx}{\linewidth}{L{3.2cm}L{2.8cm}Y}
+\caption{One GPIO Indicator Plus Shared Logic Loads\label{Table:HWGPIOLED}}\\
+\toprule Output state & Current model & Conclusion\\\midrule
+Active-high source & $\HWLedCurrent+0.021=\HWSourceLoad$ mA & Exceeds the standard 2 mA test envelope under this conservative rail-based screen; VOH guarantee not established by this test point. At VOH=3.2 V the LED load is only 1.474 mA plus logic, so this is not proof that real hardware necessarily fails. An output/load-line model is needed to claim more.\\
+Active-low sink & $\HWLedCurrent+0.401=\HWSinkLoad$ mA & Exceeds 2 mA; even at VOL=0.6 V LED plus logic is 3.401 mA. Standard-drive low-voltage guarantee is not established.\\
+Optional 6 mA high drive & Both totals below 6 mA & Conditional current screen Pass, only if enabled and verified; LS input test-voltage and LED-identity caveats still apply. No EEPROM change is made.\\
+4.7 k$\Omega$ alternative & At $-5\%$, worst sink total \HWLowerLedLoad~mA & Fits 2 mA model with more margin. Still verify LED identity/brightness and signal waveform; a transistor/buffer is preferable when indicator load must not disturb logic.\\\bottomrule
+\end{tabularx}
+\normalsize
+An approximately 1 k$\Omega$ resistor alone says nothing about drive setting,
+logic load, LED voltage or source/sink asymmetry. Recommendation: keep debugging
+LEDs off critical logic nets, or use a specified buffer/lower-current indicator.
+
+\section{USB-Fed 5 V Whole-Board Budget (e)}
+\label{Section:HWBoard}
+USB VBUS supplies the module's USB pin 14; with J2 fitted it supplies module
+VCC pins 15/21 through the module power path. VIO follows VCC with J1 2--3.
+This is not the 3V3OUT rail. FT245R 3V3OUT is a nominal 3.3 V regulator output,
+limited to 50 mA external draw, whose load also consumes input power. It cannot
+power the 5 V SN74LS193 and is not a separate 50 mA bonus to the USB allowance.
+
+\paragraph{What is actually available?}
+UM245R Table 9.1 documents a default 100 mA total request, with high-current
+I/Os disabled. Read back the actual module configuration and capture the USB
+configuration descriptor (USB 2.0 bMaxPower uses 2 mA units), power mode, host/hub
+identity and configured state. Do not reprogram EEPROM simply to make a budget
+pass. Actual requested/permitted current and path rating are TBD; use the
+lowest applicable limit. A 500 mA scenario requires an appropriate configured
+high-power request and host grant, and adequate module/cable/switch ratings.
+It is not the default external-circuit allowance.
+
+\small
+\begin{tabularx}{\linewidth}{L{3cm}L{2.6cm}Y}
+\caption{Worked Budget with Four Rail-Powered LEDs\label{Table:HWBoard}}\\
+\toprule Load & Current (mA) & Basis and qualification\\\midrule\endfirsthead
+\toprule Load & Current (mA) & Basis and qualification\\\midrule\endhead
+\bottomrule\endlastfoot
+Module & $15+\Delta_{module}$ & 15 is typical IC/module-table normal current, not a guaranteed assembled-module maximum. $\Delta_{module}$ represents unbounded increment for actual operation/fitted loads; do not set it to zero for acceptance.\\
+ADC0804LCN & 2.500 & Published max only under p.6 supply-current test; active-conversion/temperature applicability needs checking. Ladder included once.\\
+SN74LS193N & 34.000 & Maximum ICC, outputs open, p.8 Note 2 conditions; dynamic/output-load increment is not proven covered.\\
+10 k$\Omega$ pot & \HWPotCurrent & $5.25/(10\,000\times0.8)$; assumed tolerance. Wiper setting does not remove end-to-end rail current.\\
+Four LED branches & \HWFourLeds & Four times the stated rail-branch model. LED identity/forward-voltage bound and resistor tolerance unconfirmed.\\
+Other-load allowance & 5.000 & Provisional allowance for external pull-ups, clock network, fixed-input/output-load increments and switch quiescent/leakage. Not a measured total or guaranteed bound. Replace with a fitted BOM/net accounting.\\
+Total & $\HWBaseCurrent+\Delta_{module}$ & Mixed typical/max/assumed estimate; not a worst-case guarantee.\\
+\end{tabularx}
+\normalsize
+\[
+ I_{remaining}=I_{available}-(I_{module}+I_{ADC}+I_{counter}
+                       +I_{pot}+I_{LEDs}+I_{other}).
+\]
+For the illustrative $I_{available}=100$ mA, $\Delta_{module}=0$ case,
+$I_{remaining}=\HWRemaining$ mA. Maximum-rail modeled power is about 0.376 W.
+The 5 mA allowance is not added again as a second margin; the separate 20\%
+reserve below limits planned use to 80 mA. No module LED is asserted absent
+or included: confirm Figure 8.1 and the fitted board, and reconcile any such
+current once inside the measured module term. Do not add a measured module
+total to a second FT245R ICC term. In a GPIO-LED experiment replace one rail
+branch with its GPIO branch; its current is not a fifth branch. Do not count
+the same sourced output load in both the module term and Iother. Eight nominal
+200 k$\Omega$ pull-ups would draw at most 0.210 mA in the all-low model; this
+belongs within Iother until a complete module-current measurement includes it.
+
+\paragraph{Voltage and path budget.}
+At the counter pins, VCC must remain 4.75--5.25 V; the ADC allows 4.5--5.5 V
+and the FTDI internal-oscillator supply 4.0--5.25 V. Thus the counter is the
+limiting minimum, not the FTDI. Measure upstream VBUS and voltage at the counter
+under the maximum load; include cable, connector, FB1, J2, breadboard wiring
+and any power-switch drop. Starting at 5.00 V leaves only 0.25 V total drop.
+A USB-fed rail below 4.75 V cannot be made acceptable merely by having current
+headroom. FB1/jumper/connector current/thermal ratings, cable resistance, bypass
+and inrush are TBD; a USB request alone does not certify them.
+
+\subsection{Startup, Enumeration and Suspend}
+Before configuration, stay within the applicable one-unit USB allowance
+(100 mA for this USB 2.0 module) and verify startup/inrush, rather than assuming
+steady-state arithmetic bounds capacitor charging. Gate external loads until
+configuration when necessary. In configured operation enforce the actual
+request/grant, not a generic port label. The module data sheet describes suspend
+budgets of 0.5 mA, or 2.5 mA with remote wakeup; check the applicable USB policy
+for the actual configuration. The four assumed LED branches alone greatly
+exceed both. \textbf{Always-on external-load design: Fail under either cited
+suspend allowance.} Clock stopping alone does not remove LED/pot/LS current.
+Use the module's PWREN-controlled, soft-start external-load switch concept
+(Section 7.3), with reviewed reset and power-off signal isolation; exact switch,
+leakage, timing and no-backfeed behavior TBD. Keep the module's own required
+supplies alive. Prevent signal pull-ups from phantom-powering switched-off ICs.
+
+\section{Recommendation, Extra LEDs and Validation (f)}
+\label{Section:HWConclusion}
+With a proposed 20\% reserve, additional identical \emph{rail-powered} branches
+are limited by
+\[
+ N_{extra}=\max\left(0,\left\lfloor
+ {0.8 I_{available}-I_{existing}\over I_{LED,branch}}\right\rfloor\right).
+\]
+The worked 100 mA, zero-$\Delta_{module}$ model gives two additional LEDs:
+six total draw about 78.946 mA for the whole board, leaving 21.054 mA unused.
+The base four-LED circuit can absorb only \HWBaseMargin~mA of additional module
+current before losing the reserve; with two extra LEDs only \HWExtraMargin~mA
+remains. Thus \textbf{two is a conditional example, not permission to add LEDs}.
+At a genuinely granted 500 mA the same arithmetic gives 90 additional branches,
+but the unverified supply path, module maximum and startup/suspend behavior
+make that an inadmissible hardware recommendation. Actual allowed extra LEDs:
+\textbf{TBD, not established}. Recalculate with verified bounds and path limits.
+
+\small
+\begin{tabularx}{\linewidth}{L{3.1cm}L{2.6cm}Y}
+\caption{Exercise 8.3 Check Dispositions\label{Table:HWDispositions}}\\
+\toprule Check & Disposition & Reason / remaining evidence\\\midrule\endfirsthead
+\toprule Check & Disposition & Reason / remaining evidence\\\midrule\endhead
+\bottomrule\endlastfoot
+Pin/load separation & Pass on paper & Separate configurations avoid two enabled outputs on one net; actual wiring/mode readback Pending.\\
+Shared logic, no LED & Conditional Pass & Current model and 1.2/0.2 V margins fit; actual load at stated voltages, VIO and edge checks missing. Unconditional guarantee: Insufficient evidence.\\
+Maximum fan-out & Insufficient evidence & Static arithmetic is 5/4 standard, 15/14 high; voltage-dependent input current/capacitance/timing and actual drive setting need closure.\\
+Standard-drive 1 k$\Omega$ GPIO LED & Guarantee not established & Conservative source/sink screens exceed 2 mA. This is not a claim of observed damage or functional failure. Use buffering or a reviewed lower-current branch.\\
+ADC/counter reverse paths & Insufficient evidence & Positive provisional margins; FTDI threshold discrepancy, input-current bounds and dynamic settling unresolved.\\
+Configured 5 V USB current & Conditional estimate only & 71.683 mA model versus assumed 100 mA; actual grant, assembled-module max, active ADC conditions and other loads unknown.\\
+Supply voltage/path & Insufficient evidence & Counter needs 4.75 V at its pins; path drop/rating/inrush not measured.\\
+Always-powered suspend & Fail against cited limits & Four illuminated LEDs alone exceed 0.5 and 2.5 mA; external load power control/isolation required.\\
+Additional LED capacity & Insufficient evidence & Two illustrative branches with reserve, actual maximum TBD.\\
+\end{tabularx}
+\normalsize
+
+\paragraph{Recommended candidate.}
+Retain 5 V LS/ADC operation, all-input FTDI acquisition wiring and a separate
+reviewed control path. Keep indicators on the rail behind a suitable external
+load switch, or isolate critical signals with a specified buffer/transistor.
+Before applying a separate supply, remove/isolate the USB bus-power link as
+required by the UM245R self-powered design, use a common signal reference,
+review RESET/USB-detect and power-off I/O behavior, and provide reverse-current
+blocking where needed. Never tie an external 5 V source directly to USB VBUS.
+Switch/buffer/external-supply selection is Proposed, not implemented or approved.
+
+\paragraph{Reproduce and validate.}
+Run \texttt{python dsnPowerBudget.py --check}; the standard-library Decimal
+calculation owns the JSON results and generated TeX numbers. It checks
+arithmetic, not component identification or electrical operation. Jack's
+validation checklist remains Pending:
+\begin{enumerate}
+\item Match FTDI/module and IC markings; verify jumper orientation and the
+module schematic/BOM, LED identity, resistor/pot tolerances and all pin directions.
+Attach the correct LED data sheet once identified; revise the 1.8 V assumption.
+\item Retain FTDI EEPROM/USB-descriptor readback, drive setting, power mode,
+host/hub grant and actual operating state; reconcile the threshold-table discrepancy.
+\item Explain high versus low fan-out, the 15 mA typical-only limitation and why
+USB power is not GPIO drive current. Recalculate one case independently.
+\item Measure assembled-module and full-board startup/run/suspend current,
+worst pin voltage, switching edges and power-off backfeed; replace estimates
+with bounded evidence across the intended workload/temperature.
+\item Record reviewer, date, hardware revision, instruments, results and fixes.
+Final hardware acceptance, teammate review and engineering results stay Pending;
+TBD owner Jack Marino, decision date TBD. No measurement is fabricated here.
+\end{enumerate}
